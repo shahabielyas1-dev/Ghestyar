@@ -1460,7 +1460,7 @@ html .personal-settings .personal-advanced,html .personal-settings .personal-set
  html .neo-toolbar .neo-header-add{display:none}
  html .neo-toolbar{display:grid;grid-template-columns:repeat(3,39px);justify-content:start;align-items:center;gap:8px;align-self:start}html .neo-toolbar .personal-top-icon{width:39px;height:39px;min-height:39px;border-radius:12px}html .neo-toolbar .personal-top-icon svg{height:19px;width:19px}
  html .neo-toolbar .personal-sync{position:relative;width:39px;min-height:39px;height:39px;padding:0;justify-content:center;font-size:0}html .neo-toolbar .personal-sync-icon{display:grid;place-items:center}html .neo-toolbar .personal-sync-icon svg{width:18px;height:18px}html .neo-toolbar .personal-sync-dot{position:absolute;top:7px;left:7px;width:9px;height:9px}
- html .neo-bottom-nav,html[data-theme="dark"] .neo-bottom-nav{position:fixed!important;inset:auto 12px calc(10px + env(safe-area-inset-bottom)) 12px!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;height:70px;min-height:70px;padding:6px 8px;z-index:40;border-radius:22px;border:1px solid #4871ad80;background:color-mix(in srgb,var(--white) 91%,transparent);box-shadow:0 13px 40px #0009;backdrop-filter:blur(18px)}
+ html .neo-bottom-nav,html[data-theme="dark"] .neo-bottom-nav{position:fixed!important;inset:auto 12px calc(10px + env(safe-area-inset-bottom)) 12px!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;height:70px;min-height:70px;padding:6px 8px;z-index:40;border-radius:22px;border:1px solid #4871ad80;background:color-mix(in srgb,var(--white) 91%,transparent);box-shadow:0 13px 40px #0009;backdrop-filter:blur(18px)}
  html .neo-bottom-nav button{width:100%;min-width:0;min-height:57px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;font-size:9px;color:var(--muted);border:0;background:transparent;border-radius:14px;position:relative;padding:4px 2px;justify-self:stretch}
  html .neo-bottom-nav button svg{width:20px;height:20px}
  html .neo-bottom-nav button.active:not(.add-nav){color:#51a5ff;background:#287dff1b}
@@ -1747,108 +1747,7 @@ html .neo-cashflow-overdue-link{border:0;background:transparent;color:var(--oran
 html .neo-cashflow-overdue-link:focus-visible,html .neo-cashflow-month-open:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 
 
-/* 4.6.0 — personal cash ledger */
-html .cashflow-page{display:flex;flex-direction:column;gap:16px;min-width:0}
-html .cashflow-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
-html .cashflow-intro h2{margin:5px 0;font-size:23px;font-weight:900;color:var(--ink)}
-html .cashflow-intro p{margin:0;color:var(--muted);font-size:12px;line-height:1.9}
-html .cashflow-add-actions{display:flex;gap:8px;flex-wrap:wrap}
-html .cash-balance-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,340px);gap:18px;align-items:center;padding:20px;border:1px solid var(--border);border-radius:20px;background:linear-gradient(135deg,var(--white),var(--soft));box-shadow:var(--shadow)}
-html .cash-balance-card>div:first-child{display:flex;flex-direction:column;gap:6px}
-html .cash-balance-card>div:first-child>span{font-size:12px;color:var(--muted)}
-html .cash-balance-card>div:first-child>strong{font-size:clamp(20px,3vw,29px);font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
-html .cash-balance-card>div:first-child>small{font-size:10px;color:var(--muted)}
-html .cash-balance-edit{display:grid;grid-template-columns:1fr auto;gap:7px;align-items:end}
-html .cash-balance-edit label{grid-column:1/-1;font-size:11px;color:var(--muted)}
-html .cash-balance-date-field{display:flex;flex-direction:column;gap:5px;min-width:0}
-html .cash-balance-date-field>span{font-size:11px;color:var(--muted)}
-html .cash-balance-date-field .date-pick-trigger{width:100%;min-height:43px;justify-content:space-between}
-html .cash-balance-edit>button{grid-column:1/-1}
-html .cash-balance-edit input{min-width:0;width:100%;height:43px;border:1px solid var(--border);border-radius:12px;background:var(--white);color:var(--ink);padding:0 12px;font-variant-numeric:tabular-nums}
-html .cash-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-html .cash-kpi-grid article{min-width:0;padding:15px;border:1px solid var(--border);border-radius:16px;background:var(--white);display:flex;flex-direction:column;gap:7px}
-html .cash-kpi-grid article>span{font-size:10px;color:var(--muted)}
-html .cash-kpi-grid article>strong{font-size:clamp(14px,1.8vw,20px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
-html .cash-kpi-grid article>strong small{font-size:9px;color:var(--muted);font-weight:600}
-html .cash-kpi-grid article.negative{border-color:#d75c654f;background:#d75c650d}
-html .cash-info-note,html .cash-warning-note,html .cash-good-note{display:flex;align-items:flex-start;gap:9px;padding:12px 15px;border-radius:14px;font-size:11px;line-height:1.9}
-html .cash-info-note{background:var(--soft);border:1px solid var(--border);color:var(--muted)}
-html .cash-warning-note{background:#d75c6510;border:1px solid #d75c6545;color:var(--ink)}
-html .cash-good-note{background:#2b9b7410;border:1px solid #2b9b7440;color:var(--ink)}
-html .cash-forecast-panel,html .cash-ledger-panel{padding:18px}
-html .cash-forecast-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
-html .cash-month-card{min-width:0;padding:14px;border:1px solid var(--border);border-radius:15px;background:var(--canvas)}
-html .cash-month-card.current{border-color:#3286ff70;background:color-mix(in srgb,var(--soft) 70%,var(--white))}
-html .cash-month-card.negative{border-color:#d75c6590;background:#d75c650d}
-html .cash-month-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
-html .cash-month-top span{font-size:9px;color:var(--teal)}
-html .cash-month-net{font-size:11px;color:var(--muted);margin:12px 0}
-html .cash-month-net b{color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums}
-html .cash-month-lines{display:grid;gap:7px}
-html .cash-month-lines span{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted)}
-html .cash-month-lines b{color:var(--ink);font-variant-numeric:tabular-nums}
-html .cash-overdue-note{display:block;margin-top:9px;color:#c56b53;font-size:9px}
-html .cash-ledger-panel .panel-head{gap:12px;flex-wrap:wrap}
-html .cash-ledger-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--border)}
-html .cash-ledger-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#2b9b7414;color:#299b73}
-html .cash-ledger-row.expense .cash-ledger-icon{background:#d75c6512;color:#d75c65}
-html .cash-ledger-main{min-width:0;display:flex;flex-direction:column;gap:3px}
-html .cash-ledger-main strong{font-size:12px;overflow-wrap:anywhere}
-html .cash-ledger-main small{font-size:9px;color:var(--muted)}
-html .cash-ledger-amount{white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums;color:#299b73}
-html .cash-ledger-row.expense .cash-ledger-amount{color:#d75c65}
-html .cash-ledger-amount small{font-size:9px;color:var(--muted)}
-html .cash-ledger-actions{display:flex;gap:4px}
-html .cash-ledger-actions button{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--border);border-radius:10px;background:var(--white);color:var(--muted)}
-html .cash-ledger-actions button:last-child{color:#c75b65}
-html .cash-empty{padding:24px 10px;text-align:center;color:var(--muted);font-size:12px}
-html .cash-empty strong{display:block;color:var(--ink);margin-bottom:5px}
-html .cash-empty p{margin:0;font-size:11px}
-html .cashflow-footnote{font-size:10px;color:var(--muted);margin:0}
-html .cash-entry-modal{width:min(520px,100%)}
-html .cash-kind-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-html .cash-kind-switch button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border:1px solid var(--border);border-radius:12px;background:var(--soft);color:var(--muted);font-weight:800}
-html .cash-kind-switch button.active{background:#3286ff16;border-color:#3286ff80;color:var(--teal)}
-html .cash-entry-grid{grid-template-columns:1fr 1fr}
-html .cash-entry-modal .modal-form{display:flex;flex-direction:column;gap:12px}
-html .cash-entry-modal .field{margin:0}
-html .cash-entry-modal input,html .cash-entry-modal select{min-height:43px}
-
-/* Step 6 — user-managed income and expense categories */
-html .cash-category-panel,html .cash-category-report{padding:18px}
-html .cash-category-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0}
-html .cash-category-tabs{display:flex;gap:6px;padding:4px;border:1px solid var(--border);border-radius:12px;background:var(--soft)}
-html .cash-category-tabs button{border:0;border-radius:9px;padding:8px 13px;background:transparent;color:var(--muted);font:inherit;font-size:11px;font-weight:800;cursor:pointer}
-html .cash-category-tabs button.active{background:var(--white);color:var(--teal);box-shadow:var(--shadow)}
-html .cash-category-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-html .cash-category-item{display:flex;align-items:center;gap:9px;min-width:0;padding:11px 12px;border:1px solid var(--border);border-radius:13px;background:var(--canvas)}
-html .cash-category-item>span:first-child{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:10px;background:var(--soft);color:var(--teal)}
-html .cash-category-item>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
-html .cash-category-item strong{font-size:11px;overflow-wrap:anywhere}
-html .cash-category-item small{font-size:9px;color:var(--muted)}
-html .cash-category-item .cash-category-actions{display:flex;gap:4px;flex:0 0 auto}
-html .cash-category-actions button{width:31px;height:31px;display:grid;place-items:center;border:1px solid var(--border);border-radius:9px;background:var(--white);color:var(--muted);cursor:pointer}
-html .cash-category-actions button:last-child{color:#c75b65}
-html .cash-category-report-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0}
-html .cash-category-report-head select{min-height:39px;min-width:145px;border:1px solid var(--border);border-radius:10px;background:var(--white);color:var(--ink);padding:0 10px;font:inherit;font-size:11px}
-html .cash-category-report-total{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-radius:13px;background:var(--soft);margin-bottom:10px}
-html .cash-category-report-total span{font-size:10px;color:var(--muted)}
-html .cash-category-report-total strong{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}
-html .cash-category-report-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:11px 2px;border-bottom:1px solid var(--border)}
-html .cash-category-report-row:last-child{border-bottom:0}
-html .cash-category-report-row>div:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}
-html .cash-category-report-row strong{font-size:11px;overflow-wrap:anywhere}
-html .cash-category-report-row small{font-size:9px;color:var(--muted)}
-html .cash-category-report-row>b{font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}
-html .cash-category-meter{grid-column:1/-1;height:7px;border-radius:20px;background:var(--soft);overflow:hidden}
-html .cash-category-meter i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#2878f5,#62c5ff)}
-html .cash-category-modal{width:min(460px,100%)}
-html .cash-category-modal .modal-form{display:flex;flex-direction:column;gap:12px}
-html .cash-category-modal .field{margin:0}
-html .cash-category-modal input,html .cash-category-modal select{min-height:43px}
-@media(max-width:560px){html .cash-category-list{grid-template-columns:1fr}html .cash-category-panel,html .cash-category-report{padding:14px}}
-@media(max-width:900px){html .cash-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}html .cash-forecast-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:720px){html .cashflow-intro{align-items:stretch}html .cashflow-add-actions{width:100%}html .cashflow-add-actions .btn{flex:1}html .cash-balance-card{grid-template-columns:1fr;padding:16px}html .cash-balance-edit{grid-template-columns:minmax(0,1fr) auto}html .cash-kpi-grid{gap:8px}html .cash-kpi-grid article{padding:12px}html .cash-forecast-grid{grid-template-columns:1fr 1fr;gap:8px}html .cash-month-card{padding:11px}html .cash-ledger-row{grid-template-columns:34px minmax(0,1fr) auto;gap:7px}html .cash-ledger-amount{grid-column:2;grid-row:2;justify-self:start;font-size:11px}html .cash-ledger-actions{grid-column:3;grid-row:1/3;flex-direction:column}html .cash-ledger-panel .panel-head .row-inline{width:100%}html .cash-ledger-panel .panel-head .row-inline .btn{flex:1;padding-inline:8px}html .neo-bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr))}html .neo-bottom-nav button{font-size:8px}html .neo-bottom-nav button svg{width:18px;height:18px}}
+@media(max-width:720px){html .neo-bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))}html .neo-bottom-nav button{font-size:8px}html .neo-bottom-nav button svg{width:18px;height:18px}}
 
 
 /* Step 1 — calendar selected-day amount summary */
@@ -1881,7 +1780,7 @@ html .cash-category-modal input,html .cash-category-modal select{min-height:43px
 @media(max-width:720px){
  html body .mobile-nav-dock{position:fixed!important;z-index:80!important;left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;display:flex!important;align-items:center!important;gap:9px!important;direction:ltr!important;width:auto!important;pointer-events:none}
  html body .mobile-nav-dock>*{pointer-events:auto}
- html body .mobile-nav-dock .bottom-nav{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;display:grid!important;flex:1 1 0!important;min-width:0!important;width:auto!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:0!important;direction:rtl!important;margin:0!important;padding:5px!important;border:1px solid #e5eaf2!important;border-radius:21px!important;background:rgba(255,255,255,.97)!important;box-shadow:0 8px 28px rgba(32,65,105,.13)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+ html body .mobile-nav-dock .bottom-nav{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;display:grid!important;flex:1 1 0!important;min-width:0!important;width:auto!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;direction:rtl!important;margin:0!important;padding:5px!important;border:1px solid #e5eaf2!important;border-radius:21px!important;background:rgba(255,255,255,.97)!important;box-shadow:0 8px 28px rgba(32,65,105,.13)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
  html body .mobile-nav-dock .bottom-nav button{display:flex!important;position:relative!important;min-width:0!important;max-width:none!important;min-height:52px!important;height:52px!important;padding:4px 1px!important;margin:0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;overflow:hidden!important;transform:none!important;border:0!important;border-radius:14px!important;background:transparent!important;color:#8291a5!important;font-size:8.5px!important;font-weight:800!important;line-height:1.3!important;box-shadow:none!important}
  html body .mobile-nav-dock .bottom-nav button svg{display:block!important;width:20px!important;height:20px!important;min-width:20px!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:inherit!important;stroke-width:2.1!important}
  html body .mobile-nav-dock .bottom-nav button span{display:block!important;max-width:100%!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:clip!important;font-size:8.5px!important}
@@ -1896,54 +1795,6 @@ html .cash-category-modal input,html .cash-category-modal select{min-height:43px
 }
 @media(max-width:360px){html body .mobile-nav-dock{left:8px!important;right:8px!important;gap:7px!important}html body .mobile-nav-dock .mobile-add-fab{flex-basis:50px!important;width:50px!important;height:50px!important;min-width:50px!important;min-height:50px!important}html body .mobile-nav-dock .bottom-nav{padding:4px!important}html body .mobile-nav-dock .bottom-nav button{font-size:8px!important;min-height:49px!important;height:49px!important}html body .mobile-nav-dock .bottom-nav button span{font-size:8px!important}html body .mobile-nav-dock .bottom-nav button svg{width:19px!important;height:19px!important}}
 
-/* Step 4 — multi-account cashflow */
-.cash-accounts-panel{margin:16px 0;padding:18px;border:1px solid var(--border);border-radius:20px;background:var(--white);box-shadow:0 5px 20px rgba(24,48,80,.045)}
-.cash-accounts-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.cash-accounts-head h3{margin:0;font-size:16px;font-weight:900;color:var(--ink)}
-.cash-accounts-head p{margin:5px 0 0;font-size:11px;color:var(--muted)}
-.cash-accounts-total{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:15px 0;padding:13px 15px;border-radius:14px;background:var(--soft)}
-.cash-accounts-total span{font-size:11px;color:var(--muted);font-weight:700}
-.cash-accounts-total strong{font-size:19px;color:var(--ink);font-weight:900;white-space:nowrap}
-.cash-accounts-total small,.cash-account-balance small{font-size:9px;color:var(--muted);font-weight:600}
-.cash-account-list{display:grid;gap:9px}
-.cash-account-item{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--white)}
-.cash-account-symbol{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:var(--soft);color:var(--teal2)}
-.cash-account-info{display:flex;flex-direction:column;gap:4px;min-width:0}
-.cash-account-info strong{font-size:12px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cash-account-info small{font-size:10px;color:var(--muted);line-height:1.5}
-.cash-account-balance{font-size:13px;color:var(--ink);font-weight:900;white-space:nowrap;text-align:left}
-.cash-account-actions{grid-column:2/4;display:flex;justify-content:flex-end;gap:12px}
-.cash-account-actions button{border:0;background:transparent;color:var(--teal2);font:inherit;font-size:10px;font-weight:800;padding:3px 0}
-.cash-account-actions button:last-child{color:var(--muted)}
-.cash-accounts-panel>.muted{display:block;margin-top:12px;font-size:10px;line-height:1.7}
-.cash-account-modal{max-width:520px}
-.cash-account-modal .modal-form{display:grid;gap:13px}
-.cash-account-modal .row-inline{display:flex;gap:8px;flex-wrap:wrap}
-.cash-account-modal .row-inline .btn{flex:1}
-/* Step 5 — transfers between the user's own accounts */
-html .cash-transfer-panel{padding:18px}
-html .cash-transfer-panel .panel-head{gap:12px;flex-wrap:wrap}
-html .cash-transfer-list{display:grid;gap:0}
-html .cash-transfer-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--border)}
-html .cash-transfer-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#3286ff12;color:var(--teal)}
-html .cash-transfer-main{min-width:0;display:flex;flex-direction:column;gap:4px}
-html .cash-transfer-main strong{font-size:12px;overflow-wrap:anywhere}
-html .cash-transfer-main small{font-size:9px;color:var(--muted);line-height:1.7}
-html .cash-transfer-amount{white-space:nowrap;font-size:12px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
-html .cash-transfer-amount small{font-size:9px;color:var(--muted);font-weight:600}
-html .cash-transfer-actions{grid-column:2/4;display:flex;justify-content:flex-end;gap:8px}
-html .cash-transfer-actions button{border:0;background:transparent;color:var(--teal2);font:inherit;font-size:10px;font-weight:800;padding:3px 0}
-html .cash-transfer-actions button.danger{color:#c75b65}
-html .cash-transfer-status{display:inline-flex;align-items:center;width:max-content;padding:3px 7px;border-radius:7px;background:#d75c6510;color:#c75b65;font-size:9px;font-weight:800}
-html .cash-transfer-empty{padding:22px 10px;text-align:center;color:var(--muted);font-size:11px;line-height:1.9}
-html .cash-transfer-modal{width:min(520px,100%)}
-html .cash-transfer-modal .modal-form{display:flex;flex-direction:column;gap:12px}
-html .cash-transfer-modal .field{margin:0}
-html .cash-transfer-modal input,html .cash-transfer-modal select{min-height:43px}
-html .cash-transfer-balance-note{padding:10px 12px;border-radius:11px;background:var(--soft);color:var(--muted);font-size:10px;line-height:1.8}
-@media(max-width:720px){html .cash-transfer-panel{padding:14px}html .cash-transfer-row{grid-template-columns:34px minmax(0,1fr) auto;gap:7px}html .cash-transfer-icon{width:32px;height:32px}html .cash-transfer-amount{font-size:11px}html .cash-transfer-actions{grid-column:2/4}}
-@media(max-width:520px){html .cashflow-add-actions{display:grid;grid-template-columns:1fr 1fr}html .cashflow-add-actions .btn:last-child{grid-column:1/-1}}
-@media(max-width:520px){.cash-accounts-panel{padding:13px}.cash-accounts-head{align-items:flex-start}.cash-accounts-head .btn{padding:9px 10px;font-size:11px}.cash-account-item{grid-template-columns:34px minmax(0,1fr) auto;gap:8px;padding:10px}.cash-account-symbol{width:32px;height:32px}.cash-account-balance{font-size:11px}.cash-accounts-total strong{font-size:15px}}
 
 
 /* 4.7.1 — consumer-facing finish */

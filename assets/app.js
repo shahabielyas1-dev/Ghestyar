@@ -21,12 +21,12 @@ function formatMoneyOnInput(el){const prior=el.value;const before=el.selectionSt
 /* Gregorian ISO storage is preserved; the visible picker is Persian/Jalali. */
 function pickerMonth(y,m,offset){const v=y*12+m-1+offset;return {y:Math.floor(v/12),m:(v%12+12)%12+1};}
 function monthLength(y,m){for(let d=31;d>=28;d--)if(jISO(y,m,d))return d;return 0;}
-function saveOpenFields(){if(state.payment){state.payment.amount=document.getElementById('pay-amount')?.value??state.payment.amount;state.payment.date=document.getElementById('pay-date')?.value??state.payment.date;state.payment.note=document.getElementById('pay-note')?.value??state.payment.note;state.payment.accountId=document.getElementById('pay-account-id')?.value??state.payment.accountId;}if(state.edit?.kind==='inst'){state.edit.amount=document.getElementById('edit-amount')?.value??state.edit.amount;state.edit.due=document.getElementById('edit-due')?.value??state.edit.due;}if(state.cashEntryModal){state.cashEntryModal.title=document.getElementById('cash-title')?.value??state.cashEntryModal.title;state.cashEntryModal.amount=document.getElementById('cash-amount')?.value??state.cashEntryModal.amount;state.cashEntryModal.categoryId=document.getElementById('cash-category')?.value??state.cashEntryModal.categoryId;state.cashEntryModal.recurrence=document.getElementById('cash-recurrence')?.value??state.cashEntryModal.recurrence;state.cashEntryModal.note=document.getElementById('cash-note')?.value??state.cashEntryModal.note;state.cashEntryModal.accountId=document.getElementById('cash-account-id')?.value??state.cashEntryModal.accountId;}if(state.cashAccountModal){state.cashAccountModal.name=document.getElementById('cash-account-name')?.value??state.cashAccountModal.name;state.cashAccountModal.type=document.getElementById('cash-account-type')?.value??state.cashAccountModal.type;state.cashAccountModal.balance=document.getElementById('cash-account-balance')?.value??state.cashAccountModal.balance;}if(state.cashTransferModal){state.cashTransferModal.fromAccountId=document.getElementById('cash-transfer-from')?.value??state.cashTransferModal.fromAccountId;state.cashTransferModal.toAccountId=document.getElementById('cash-transfer-to')?.value??state.cashTransferModal.toAccountId;state.cashTransferModal.amount=document.getElementById('cash-transfer-amount')?.value??state.cashTransferModal.amount;state.cashTransferModal.note=document.getElementById('cash-transfer-note')?.value??state.cashTransferModal.note;}}
-function openPersianPicker(target,index=-1){saveOpenFields();let iso=target==='draft'?jParse(state.draft?.first):target==='pay'?jParse(state.payment?.date):target==='edit'?jParse(state.edit?.due):target==='cash'?state.cashEntryModal?.date:target==='cash-transfer'?state.cashTransferModal?.date:target==='cash-balance'?(state.cashBalanceDateDraft||cashSettings.balanceDate||todayISO):target==='cash-account-balance'?state.cashAccountModal?.balanceDate:state.draft?.rows[index]?.due;iso=iso||todayISO;const j=jalali(iso);state.datePicker={target,index,month:{y:j.y,m:j.m},selected:iso};render();}
+function saveOpenFields(){if(state.payment){state.payment.amount=document.getElementById('pay-amount')?.value??state.payment.amount;state.payment.date=document.getElementById('pay-date')?.value??state.payment.date;state.payment.note=document.getElementById('pay-note')?.value??state.payment.note;}if(state.edit?.kind==='inst'){state.edit.amount=document.getElementById('edit-amount')?.value??state.edit.amount;state.edit.due=document.getElementById('edit-due')?.value??state.edit.due;}}
+function openPersianPicker(target,index=-1){saveOpenFields();let iso=target==='draft'?jParse(state.draft?.first):target==='pay'?jParse(state.payment?.date):target==='edit'?jParse(state.edit?.due):state.draft?.rows[index]?.due;iso=iso||todayISO;const j=jalali(iso);state.datePicker={target,index,month:{y:j.y,m:j.m},selected:iso};render();}
 function closePersianPicker(){state.datePicker=null;render();}
-function choosePersianDate(iso){const p=state.datePicker;if(!p||!validISO(iso))return;if((p.target==='pay'||p.target==='cash-transfer'||p.target==='cash-balance'||p.target==='cash-account-balance')&&iso>todayISO){toast('تاریخ انتخاب‌شده نمی‌تواند در آینده باشد.','error');return;}if(p.target==='draft'){state.draft.first=jText(iso,true);state.draft.rows=[];}else if(p.target==='pay'){state.payment.date=jText(iso,true);}else if(p.target==='edit'){state.edit.due=jText(iso,true);}else if(p.target==='cash'&&state.cashEntryModal){state.cashEntryModal.date=iso;}else if(p.target==='cash-transfer'&&state.cashTransferModal){state.cashTransferModal.date=iso;}else if(p.target==='cash-balance'){state.cashBalanceDateDraft=iso;}else if(p.target==='cash-account-balance'&&state.cashAccountModal){state.cashAccountModal.balanceDate=iso;}else if(p.target==='row'&&state.draft?.rows[p.index]){state.draft.rows[p.index].due=iso;}state.datePicker=null;render();}
+function choosePersianDate(iso){const p=state.datePicker;if(!p||!validISO(iso))return;if(p.target==='pay'&&iso>todayISO){toast('تاریخ انتخاب‌شده نمی‌تواند در آینده باشد.','error');return;}if(p.target==='draft'){state.draft.first=jText(iso,true);state.draft.rows=[];}else if(p.target==='pay'){state.payment.date=jText(iso,true);}else if(p.target==='edit'){state.edit.due=jText(iso,true);}else if(p.target==='row'&&state.draft?.rows[p.index]){state.draft.rows[p.index].due=iso;}state.datePicker=null;render();}
 function dateFieldButton(id,value,target,index=-1){return `<button type="button" class="date-pick-trigger" id="${id}" data-action="pick-open" data-target="${target}" data-index="${index}" aria-haspopup="dialog">${icon('calendar')}<span>${escapeHTML(value)}</span>${icon('chevron-left')}</button>`;}
-function pickerOverlay(){const p=state.datePicker;if(!p)return '';const {y,m}=p.month;const first=jISO(y,m,1);if(!first)return '';const week=(parseISO(first).getUTCDay()+1)%7, len=monthLength(y,m);return `<div class="picker-backdrop" data-action="pick-close"><section class="picker-dialog" role="dialog" aria-modal="true" aria-label="انتخاب تاریخ شمسی"><div class="picker-heading"><strong>انتخاب تاریخ</strong><button type="button" class="icon-btn" data-action="pick-close" aria-label="بستن">${icon('close')}</button></div><div class="picker-nav"><button type="button" data-action="pick-month" data-step="-1" aria-label="ماه قبل">${icon('chevron-right')}</button><strong>${jmonths[m-1]} ${fnum(y)}</strong><button type="button" data-action="pick-month" data-step="1" aria-label="ماه بعد">${icon('chevron-left')}</button></div><div class="picker-week">${['ش','ی','د','س','چ','پ','ج'].map(x=>`<span>${x}</span>`).join('')}</div><div class="picker-grid">${Array.from({length:week},()=>'<span></span>').join('')}${Array.from({length:len},(_,i)=>{const iso=jISO(y,m,i+1),disabled=(p.target==='pay'||p.target==='cash-transfer'||p.target==='cash-balance'||p.target==='cash-account-balance')&&iso>todayISO;return `<button type="button" data-action="pick-day" data-date="${iso}" class="${iso===p.selected?'selected':''} ${iso===todayISO?'today':''}" ${disabled?'disabled':''} aria-label="${fnum(i+1)} ${jmonths[m-1]} ${fnum(y)}">${fnum(i+1)}</button>`}).join('')}</div><div class="picker-foot"><button type="button" class="btn" data-action="pick-today">امروز</button><span>تاریخ‌ها به تقویم شمسی هستند</span></div></section></div>`;}
+function pickerOverlay(){const p=state.datePicker;if(!p)return '';const {y,m}=p.month;const first=jISO(y,m,1);if(!first)return '';const week=(parseISO(first).getUTCDay()+1)%7, len=monthLength(y,m);return `<div class="picker-backdrop" data-action="pick-close"><section class="picker-dialog" role="dialog" aria-modal="true" aria-label="انتخاب تاریخ شمسی"><div class="picker-heading"><strong>انتخاب تاریخ</strong><button type="button" class="icon-btn" data-action="pick-close" aria-label="بستن">${icon('close')}</button></div><div class="picker-nav"><button type="button" data-action="pick-month" data-step="-1" aria-label="ماه قبل">${icon('chevron-right')}</button><strong>${jmonths[m-1]} ${fnum(y)}</strong><button type="button" data-action="pick-month" data-step="1" aria-label="ماه بعد">${icon('chevron-left')}</button></div><div class="picker-week">${['ش','ی','د','س','چ','پ','ج'].map(x=>`<span>${x}</span>`).join('')}</div><div class="picker-grid">${Array.from({length:week},()=>'<span></span>').join('')}${Array.from({length:len},(_,i)=>{const iso=jISO(y,m,i+1),disabled=p.target==='pay'&&iso>todayISO;return `<button type="button" data-action="pick-day" data-date="${iso}" class="${iso===p.selected?'selected':''} ${iso===todayISO?'today':''}" ${disabled?'disabled':''} aria-label="${fnum(i+1)} ${jmonths[m-1]} ${fnum(y)}">${fnum(i+1)}</button>`}).join('')}</div><div class="picker-foot"><button type="button" class="btn" data-action="pick-today">امروز</button><span>تاریخ‌ها به تقویم شمسی هستند</span></div></section></div>`;}
 
 const jfmt=new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'});
 const jmonths=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
@@ -77,26 +77,7 @@ function makeInstallments(total,n,start,rate=0,kind='interest'){
 const KEY='ghestyar_v1_demo';
 const LEGACY_SAMPLE_ARCHIVE='ghestyar_legacy_seeded_backup_v1';
 const LEGACY_RESTORE_KEEP='ghestyar_legacy_restore_requested_v1';
-let data=[];let cashEntries=[];let cashTransfers=[];let cashCategories=defaultCashCategories();let cashSettings={balance:0,configured:false,balanceDate:todayISO};let cashAccounts=[{id:'cash-main',name:'حساب اصلی',type:'bank',balance:0,configured:false,balanceDate:todayISO,archived:false}];let storageAvailable=true;let storageRecoveryNeeded=false;let storageSaveFailed=false;let storagePersisted=null;let storageUsageRatio=null;
-function defaultCashAccounts(settings=cashSettings){return [{id:'cash-main',name:'حساب اصلی',type:'bank',balance:Number(settings?.balance)||0,configured:Boolean(settings?.configured),balanceDate:settings?.balanceDate||todayISO,archived:false}];}
-function defaultCashCategories(){return [
- {id:'income-salary',name:'حقوق',kind:'income',isDefault:true},
- {id:'income-side',name:'درآمد جانبی',kind:'income',isDefault:true},
- {id:'income-bonus',name:'پاداش',kind:'income',isDefault:true},
- {id:'income-other',name:'سایر درآمدها',kind:'income',isDefault:true},
- {id:'expense-housing',name:'مسکن',kind:'expense',isDefault:true},
- {id:'expense-bills',name:'قبوض',kind:'expense',isDefault:true},
- {id:'expense-food',name:'خوراک',kind:'expense',isDefault:true},
- {id:'expense-transport',name:'حمل‌ونقل',kind:'expense',isDefault:true},
- {id:'expense-health',name:'درمان',kind:'expense',isDefault:true},
- {id:'expense-shopping',name:'خرید',kind:'expense',isDefault:true},
- {id:'expense-leisure',name:'تفریح',kind:'expense',isDefault:true},
- {id:'expense-other',name:'سایر هزینه‌ها',kind:'expense',isDefault:true}
-];}
-function categoryNameKey(value){return String(value||'').normalize('NFKC').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[ً-ٰٟـ]/g,'').replace(/\s+/g,' ').trim().toLocaleLowerCase('fa-IR');}
-function legacyCashCategoryId(kind,name){let hash=2166136261;for(const ch of `${kind}|${categoryNameKey(name)}`){hash^=ch.codePointAt(0);hash=Math.imul(hash,16777619);}return `legacy-${kind}-${(hash>>>0).toString(36)}`;}
-function cashCategoryById(categoryId){return cashCategories.find(c=>c.id===categoryId)||null;}
-function cashCategoryByName(kind,name){const key=categoryNameKey(name);return cashCategories.find(c=>c.kind===kind&&categoryNameKey(c.name)===key)||null;}
+let data=[];let storageAvailable=true;let storageRecoveryNeeded=false;let storageSaveFailed=false;let storagePersisted=null;let storageUsageRatio=null;
 function isExactLegacySampleOnly(items){
  // Never remove custom or cloud data. Only the exact three auto-generated old demo files qualify.
  if(!Array.isArray(items)||items.length!==3)return false;
@@ -117,14 +98,14 @@ function isExactLegacySampleOnly(items){
 function loadLocalData(){
  try{
   const raw=localStorage.getItem(KEY);
-  if(!raw){cashEntries=[];cashTransfers=[];cashCategories=defaultCashCategories();cashSettings={balance:0,configured:false,balanceDate:todayISO};cashAccounts=defaultCashAccounts(cashSettings);storageRecoveryNeeded=false;storageAvailable=true;return [];}
-  const parsed=JSON.parse(raw),entries=validateBackup(parsed),ledger=validateCashLedger(parsed);
-  if(isExactLegacySampleOnly(entries)&&!ledger.entries.length&&!ledger.settings.configured&&!ledger.categories.some(c=>!c.isDefault)&&localStorage.getItem(LEGACY_RESTORE_KEEP)!=='yes'){
+  if(!raw){storageRecoveryNeeded=false;storageAvailable=true;return [];}
+  const parsed=JSON.parse(raw),entries=validateBackup(parsed);
+  if(isExactLegacySampleOnly(entries)&&localStorage.getItem(LEGACY_RESTORE_KEEP)!=='yes'){
    if(!localStorage.getItem(LEGACY_SAMPLE_ARCHIVE))localStorage.setItem(LEGACY_SAMPLE_ARCHIVE,raw);
-   localStorage.removeItem(KEY);cashEntries=[];cashTransfers=[];cashCategories=defaultCashCategories();cashSettings={balance:0,configured:false,balanceDate:todayISO};cashAccounts=defaultCashAccounts(cashSettings);
+   localStorage.removeItem(KEY);
    storageRecoveryNeeded=false;storageAvailable=true;return [];
   }
-  cashEntries=ledger.entries;cashTransfers=ledger.transfers;cashCategories=ledger.categories;cashSettings=ledger.settings;cashAccounts=ledger.accounts;storageRecoveryNeeded=false;storageAvailable=true;
+  storageRecoveryNeeded=false;storageAvailable=true;
   return entries;
  }catch(e){
   storageAvailable=false;storageRecoveryNeeded=true;
@@ -133,26 +114,26 @@ function loadLocalData(){
  }
 }
 data=loadLocalData();
-function commit(next,nextCashEntries=cashEntries,nextCashSettings=cashSettings,nextCashAccounts=cashAccounts,nextCashTransfers=cashTransfers,nextCashCategories=cashCategories){
+function commit(next){
  if(cloud.user){
   if(cloudCacheChanged()){showCacheConflict();return false;}
   if(!['ready','pending','error'].includes(cloud.phase)){toast('در حال آماده‌سازی اطلاعات هستیم؛ چند لحظه دیگر دوباره تلاش کن.','error');return false;}
   try{
-   const validated=validateBackup({version:1,obligations:next}),ledger=validateCashLedger({cashEntries:nextCashEntries,cashTransfers:nextCashTransfers,cashCategories:nextCashCategories,cashSettings:nextCashSettings,cashAccounts:nextCashAccounts,obligations:validated});
-   const record=JSON.stringify({baseRevision:cloud.revision,dirty:true,obligations:validated,cashEntries:ledger.entries,cashTransfers:ledger.transfers,cashCategories:ledger.categories,cashSettings:ledger.settings,cashAccounts:ledger.accounts});
-   localStorage.setItem(cloudCacheKey(),record);cloudCacheFingerprint=record;data=validated;cashEntries=ledger.entries;cashTransfers=ledger.transfers;cashCategories=ledger.categories;cashSettings=ledger.settings;cashAccounts=ledger.accounts;cloud.dirty=true;cloud.phase='pending';
+   const validated=validateBackup({version:1,obligations:next});
+   const record=JSON.stringify({baseRevision:cloud.revision,dirty:true,obligations:validated});
+   localStorage.setItem(cloudCacheKey(),record);cloudCacheFingerprint=record;data=validated;cloud.dirty=true;cloud.phase='pending';
    queueMicrotask(()=>pushCloud());storageSaveFailed=false;return true;
   }catch(e){storageSaveFailed=true;toast('ذخیره اطلاعات انجام نشد. فضای خالی دستگاه را بررسی کن و دوباره تلاش کن.','error');return false;}
  }
  try{
-  const validated=validateBackup({version:1,obligations:next}),ledger=validateCashLedger({cashEntries:nextCashEntries,cashTransfers:nextCashTransfers,cashCategories:nextCashCategories,cashSettings:nextCashSettings,cashAccounts:nextCashAccounts,obligations:validated});
-  const payload=JSON.stringify({version:1,obligations:validated,cashEntries:ledger.entries,cashTransfers:ledger.transfers,cashCategories:ledger.categories,cashSettings:ledger.settings,cashAccounts:ledger.accounts});
+  const validated=validateBackup({version:1,obligations:next});
+  const payload=JSON.stringify({version:1,obligations:validated});
   try{localStorage.setItem(KEY,payload);}catch(_quota){pruneSafetyCheckpoints(1);localStorage.setItem(KEY,payload);}
-  data=validated;cashEntries=ledger.entries;cashTransfers=ledger.transfers;cashCategories=ledger.categories;cashSettings=ledger.settings;cashAccounts=ledger.accounts;storageAvailable=true;storageSaveFailed=false;return true;
+  data=validated;storageAvailable=true;storageSaveFailed=false;return true;
  }catch(e){storageAvailable=false;storageSaveFailed=true;toast('ذخیره اطلاعات انجام نشد. فضای خالی دستگاه را بررسی کن و دوباره تلاش کن.','error');return false;}
 }
 function save(){return commit(data);}
-const state={cashAccountModal:null,cashTransferModal:null,cashCategoryModal:null,cashCategoryDeleteModal:null,categoryKind:'expense',categoryReportKind:'expense',cashCategoryReportMonth:null,datePicker:null,providerOpen:false,providerQuery:'',reminderFilter:'all',page:(location.hash==='#reminders'?'reminders':'dashboard'),reportType:'all',reportSpan:6,reportOffset:0,dashFilter:'all',hideAmounts:false,filter:'active',query:'',selectedId:null,detailTab:'schedule',scheduleFilter:'open',edit:null,deleteTarget:null,settleTarget:null,financeAuditOpen:false,restoreCandidate:null,calendarMonth:{y:todayJ.y,m:todayJ.m},selectedDay:todayISO,payment:null,wizardStep:1,draft:null,cashEntryModal:null,cashBalanceDateDraft:null};
+const state={datePicker:null,providerOpen:false,providerQuery:'',reminderFilter:'all',page:(location.hash==='#reminders'?'reminders':'dashboard'),reportType:'all',reportSpan:6,reportOffset:0,dashFilter:'all',hideAmounts:false,filter:'active',query:'',selectedId:null,detailTab:'schedule',scheduleFilter:'open',edit:null,deleteTarget:null,settleTarget:null,financeAuditOpen:false,restoreCandidate:null,calendarMonth:{y:todayJ.y,m:todayJ.m},selectedDay:todayISO,payment:null,wizardStep:1,draft:null};
 function total(o){return o.installments.reduce((s,x)=>s+x.amount,0)}
 function paid(o,installmentId){return o.payments.filter(p=>p.installmentId===installmentId&&!p.reversedAt).reduce((s,x)=>s+x.amount,0)}
 function left(o,inst){return Math.max(0,inst.amount-paid(o,inst.id))}
@@ -210,7 +191,7 @@ function confirmBulkPayment(){
  if(!summary.rows.length||!Number.isSafeInteger(summary.amount)||summary.amount<=0||o.payments.length+summary.rows.length>2500){toast('مجموع یا تعداد پرداخت‌ها معتبر نیست.','error');return false;}
  // One validated commit: either all installments get an actual payment record or none does.
  const note='پرداخت یکجای اقساط طبق مبالغ قراردادی';
- const payments=summary.rows.map(x=>({id:id(),installmentId:x.i.id,amount:x.amount,date:todayISO,note,accountId:defaultCashAccountId()}));
+ const payments=summary.rows.map(x=>({id:id(),installmentId:x.i.id,amount:x.amount,date:todayISO,note}));
  const next=data.map(x=>x.id===o.id?{...x,payments:[...x.payments,...payments]}:x);
  if(!commit(next))return false;
  state.settleTarget=null;render();toast(`${fnum(payments.length)} پرداخت ثبت شد؛ جمع ${fmt(summary.amount)} تومان.`);return true;
@@ -420,16 +401,16 @@ function accountAccessButton(){
  return `<button class="account-trigger ${phaseClass} is-${cloud.phase}" type="button" data-action="account-open" aria-label="${help}" title="${help}">${icon(iconName)}<span class="account-trigger-text"><span class="account-main-label">${label}</span>${detail}</span>${signedIn?'<span class="cloud-dot" aria-hidden="true"></span>':''}</button>`;
 }
 function header(){
- const h={dashboard:['خلاصه وضعیت مالی','خانه'],obligations:['مدیریت وام‌ها و خریدها','تعهدات من'],add:['ثبت اطلاعات در چند قدم','تعهد جدید'],detail:['مشاهده و پرداخت اقساط','جزئیات تعهد'],calendar:['برنامه پرداخت‌ها','تقویم اقساط'],reminders:['سررسیدهای مهم','یادآوری‌ها'],reports:['مرور وضعیت مالی','گزارش‌های من'],settings:['شخصی‌سازی برنامه','تنظیمات'],cashflow:['مدیریت پول شخصی','درآمد و هزینه']}[state.page]||['مدیریت ساده امور مالی','قسط‌یار'];
+ const h={dashboard:['خلاصه وضعیت مالی','خانه'],obligations:['مدیریت وام‌ها و خریدها','تعهدات من'],add:['ثبت اطلاعات در چند قدم','تعهد جدید'],detail:['مشاهده و پرداخت اقساط','جزئیات تعهد'],calendar:['برنامه پرداخت‌ها','تقویم اقساط'],reminders:['سررسیدهای مهم','یادآوری‌ها'],reports:['مرور وضعیت مالی','گزارش‌های من'],settings:['شخصی‌سازی برنامه','تنظیمات']}[state.page]||['مدیریت ساده امور مالی','قسط‌یار'];
  const noticeCount=reminderList().length;
  return `<header class="topbar personal-header neo-header"><div class="personal-header-title neo-header-title"><span class="neo-page-mark"><img src="./logo.svg" alt="" /></span><div><p class="page-kicker">${h[0]}</p><h1 class="page-title">${h[1]}</h1></div></div><div class="toolbar personal-toolbar neo-toolbar"><button class="neo-header-add btn primary" data-nav="add">${icon('plus')} افزودن تعهد</button><button type="button" class="icon-btn personal-top-icon top-settings" data-nav="settings" title="تنظیمات" aria-label="تنظیمات">${icon('sliders')}</button><button type="button" class="icon-btn personal-top-icon top-reminders" data-nav="reminders" title="یادآوری‌ها" aria-label="یادآوری‌ها${noticeCount?'؛ '+fnum(noticeCount)+' قسط نیازمند توجه':''}">${icon('clock')}${noticeCount?'<span class="personal-notice-dot"></span>':''}</button><button type="button" class="personal-sync top-account ${cloud.phase==='error'||cloud.phase==='conflict'?'is-warning':''}" data-action="account-open" title="حساب من" aria-label="حساب من"><span class="personal-sync-icon">${icon('user-badge')}</span><span class="personal-sync-dot"></span><span>حساب من</span></button></div></header>`;
 }
 const navItems=[['dashboard','home','خانه'],['obligations','wallet','تعهدات'],['calendar','calendar','تقویم اقساط']];
 function sidebar(){
  const active=k=>state.page===k||(state.page==='detail'&&k==='obligations');
- return `<aside class="sidebar personal-sidebar neo-sidebar"><div class="brand neo-brand"><div class="brand-logo"><img src="./logo.svg" alt="قسط‌یار"></div><div><h1>قسط‌یار</h1><span>مدیریت ساده اقساط و هزینه‌ها</span></div></div><div class="nav-label">فضای من</div><nav class="nav" aria-label="بخش‌های اصلی">${navItems.map(([k,ic,t])=>`<button class="${active(k)?'active':''}" data-nav="${k}" ${active(k)?'aria-current="page"':''}>${icon(ic)}<span>${t}</span></button>`).join('')}<button class="personal-add-side" data-nav="add">${icon('plus')}<span>افزودن تعهد</span></button></nav><div class="nav-label personal-secondary-label">بیشتر</div><nav class="nav personal-secondary-nav" aria-label="امکانات بیشتر">${[['cashflow','wallet','درآمد و هزینه'],['reports','chart','گزارش‌های مالی'],['reminders','bell','یادآوری‌ها'],['settings','settings','تنظیمات']].map(([k,ic,t])=>`<button class="${active(k)?'active':''}" data-nav="${k}">${icon(ic)}<span>${t}</span></button>`).join('')}</nav><div class="sidebar-bottom"><div class="personal-sidebar-foot"><span class="personal-sync-dot"></span>مدیریت مالی، ساده و یک‌جا</div></div></aside>`;
+ return `<aside class="sidebar personal-sidebar neo-sidebar"><div class="brand neo-brand"><div class="brand-logo"><img src="./logo.svg" alt="قسط‌یار"></div><div><h1>قسط‌یار</h1><span>مدیریت ساده اقساط</span></div></div><div class="nav-label">فضای من</div><nav class="nav" aria-label="بخش‌های اصلی">${navItems.map(([k,ic,t])=>`<button class="${active(k)?'active':''}" data-nav="${k}" ${active(k)?'aria-current="page"':''}>${icon(ic)}<span>${t}</span></button>`).join('')}<button class="personal-add-side" data-nav="add">${icon('plus')}<span>افزودن تعهد</span></button></nav><div class="nav-label personal-secondary-label">بیشتر</div><nav class="nav personal-secondary-nav" aria-label="امکانات بیشتر">${[['reports','chart','گزارش‌ها'],['reminders','bell','یادآوری‌ها'],['settings','settings','تنظیمات']].map(([k,ic,t])=>`<button class="${active(k)?'active':''}" data-nav="${k}">${icon(ic)}<span>${t}</span></button>`).join('')}</nav><div class="sidebar-bottom"><div class="personal-sidebar-foot"><span class="personal-sync-dot"></span>مدیریت اقساط، ساده و یک‌جا</div></div></aside>`;
 }
-function bottomNav(){return `<div class="mobile-nav-dock" aria-label="ناوبری سریع"><button type="button" class="mobile-add-fab" data-nav="add" aria-label="افزودن تعهد جدید" title="افزودن تعهد جدید">${icon('plus')}</button><nav class="bottom-nav personal-bottom-nav neo-bottom-nav" aria-label="ناوبری موبایل">${[['dashboard','home','خانه'],['obligations','wallet','تعهدات'],['calendar','calendar','تقویم'],['cashflow','wallet','پول من'],['reports','chart','گزارش‌ها']].map(([k,ic,t])=>`<button type="button" data-nav="${k}" class="${(state.page===k||(state.page==='detail'&&k==='obligations')?'active':'')}" ${state.page===k?'aria-current="page"':''} aria-label="${t}">${icon(ic)}<span>${t}</span></button>`).join('')}</nav></div>`;}
+function bottomNav(){return `<div class="mobile-nav-dock" aria-label="ناوبری سریع"><button type="button" class="mobile-add-fab" data-nav="add" aria-label="افزودن تعهد جدید" title="افزودن تعهد جدید">${icon('plus')}</button><nav class="bottom-nav personal-bottom-nav neo-bottom-nav" aria-label="ناوبری موبایل">${[['dashboard','home','خانه'],['obligations','wallet','تعهدات'],['calendar','calendar','تقویم'],['reports','chart','گزارش‌ها']].map(([k,ic,t])=>`<button type="button" data-nav="${k}" class="${(state.page===k||(state.page==='detail'&&k==='obligations')?'active':'')}" ${state.page===k?'aria-current="page"':''} aria-label="${t}">${icon(ic)}<span>${t}</span></button>`).join('')}</nav></div>`;}
 function dashboard(){
  const open=closest();
  const monthRows=data.flatMap(o=>o.installments.filter(i=>{const j=jalali(i.due);return j.y===todayJ.y&&j.m===todayJ.m;}).map(i=>({o,i,rem:left(o,i)})));
@@ -449,7 +430,7 @@ function dashboard(){
  const cutoff=cutoffDate.toISOString().slice(0,10);
  const next30=open.filter(x=>x.i.due>=todayISO&&x.i.due<=cutoff&&x!==focus).slice(0,5);
  const currentKey=reportMonthKey(todayISO);
- const cashflow=cashflowForecast(6);
+ const forecast=cashflowForecast(6);
  // RTL timeline: newest month is the first flex item, therefore shown on the right.
  const chartMonths=Array.from({length:6},(_,k)=>currentKey-k);
  const monthSpends=chartMonths.map(k=>data.reduce((sum,o)=>sum+o.payments.filter(p=>!p.reversedAt&&reportMonthKey(p.date)===k).reduce((v,p)=>v+p.amount,0),0));
@@ -468,7 +449,7 @@ function dashboard(){
    <section class="neo-chart-card"><div class="neo-card-heading"><div><span class="neo-kicker">گزارش شخصی</span><h3>پرداخت‌های ۶ ماه اخیر</h3></div>${icon('chart')}</div><div class="neo-chart-body" aria-label="مبالغ پرداختی شش ماه گذشته">${chartMonths.map((k,index)=>`<div class="neo-chart-column"><span title="${money(monthSpends[index])} تومان" style="height:${Math.max(5,Math.round(100*monthSpends[index]/maxChart))}%"></span><small>${reportShortLabel(k)}</small></div>`).join('')}</div><button class="neo-quiet-action" data-nav="reports">گزارش دقیق ${icon('chevron-left')}</button></section>
    ${overdue.length?`<button class="neo-overdue" data-nav="reminders">${icon('bell')}<span><strong>${fnum(overdue.length)} قسط معوق</strong><small>${money(overdueAmount)} تومان مانده</small></span>${icon('chevron-left')}</button>`:''}
   </aside></div>
-  ${cashflowCardHTML(cashflow,money)}
+  ${cashflowCardHTML(forecast,money)}
  </div>`;
 }
 
@@ -515,296 +496,25 @@ function cashflowForecast(span=6){
 function cashflowCardHTML(forecast,money){
  const max=Math.max(1,...forecast.rows.map(row=>row.amount));
  const summary=(label,value,note)=>`<div class="neo-cashflow-kpi"><span>${label}</span><strong>${value}</strong><small>${note}</small></div>`;
- return `<section class="neo-cashflow-card" aria-labelledby="cashflow-title">
-  <div class="neo-card-heading"><div><span class="neo-kicker">برنامه‌ریزی مالی</span><h3 id="cashflow-title">برآورد درآمد و هزینه</h3><p class="neo-cashflow-subtitle">نیاز پرداخت از ماه جاری تا پنج ماه آینده</p></div><span class="neo-cashflow-mark">${icon('chart')}</span></div>
+ return `<section class="neo-cashflow-card" aria-labelledby="forecast-title">
+  <div class="neo-card-heading"><div><span class="neo-kicker">برنامه‌ریزی اقساط</span><h3 id="forecast-title">نیاز پرداخت اقساط</h3><p class="neo-cashflow-subtitle">نیاز پرداخت از ماه جاری تا پنج ماه آینده</p></div><span class="neo-cashflow-mark">${icon('chart')}</span></div>
   <div class="neo-cashflow-summary">
    ${summary('مجموع نیاز ۶ ماه',`${money(forecast.total)} <small>تومان</small>`,'با احتساب معوقات قبلی')}
    ${summary('سنگین‌ترین ماه',forecast.peak?`${reportLabel(forecast.peak.key)}<small>${money(forecast.peak.amount)} تومان</small>`:'—','بیشترین مبلغ موردنیاز')}
    ${summary('اقساط باز در بازه',fnum(forecast.installments),'قسط در تعهدهای ثبت‌شده')}
   </div>
-  ${forecast.installments?`<div class="neo-cashflow-grid" dir="rtl">${forecast.rows.map((row,index)=>`<article class="neo-cashflow-month ${index===0?'current':''} ${row.overdueAmount?'has-overdue':''}" data-cashflow-month="${row.key}">
+  ${forecast.installments?`<div class="neo-cashflow-grid" dir="rtl">${forecast.rows.map((row,index)=>`<article class="neo-cashflow-month ${index===0?'current':''} ${row.overdueAmount?'has-overdue':''}" data-forecast-month="${row.key}">
     <div class="neo-cashflow-month-head"><strong>${reportLabel(row.key)}</strong>${index===0?'<span>ماه جاری</span>':''}</div>
     <div class="neo-cashflow-amount" dir="ltr">${money(row.amount)} <small>تومان</small></div>
     <div class="neo-cashflow-meter" role="meter" aria-label="سهم مبلغ ${reportLabel(row.key)} از سنگین‌ترین ماه" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(row.amount/max*100)}"><i style="width:${Math.round(row.amount/max*100)}%"></i></div>
     <div class="neo-cashflow-meta"><span>${fnum(row.count)} قسط</span><span>${fnum(row.obligationsCount)} تعهد</span></div>
     ${row.overdueAmount?`<small class="neo-cashflow-overdue">شامل ${money(row.overdueAmount)} تومان معوق · <button type="button" class="neo-cashflow-overdue-link" data-action="overdue">مشاهده معوقات</button></small>`:''}
-    <button type="button" class="neo-cashflow-month-open" data-action="cashflow-month" data-month-key="${row.key}" aria-label="مشاهده اقساط ${reportLabel(row.key)}">مشاهده اقساط ${icon('chevron-left')}</button>
+    <button type="button" class="neo-cashflow-month-open" data-action="forecast-month" data-month-key="${row.key}" aria-label="مشاهده اقساط ${reportLabel(row.key)}">مشاهده اقساط ${icon('chevron-left')}</button>
    </article>`).join('')}</div>`:`<div class="neo-cashflow-empty">در شش ماه پیش رو قسط پرداخت‌نشده‌ای در برنامه ثبت‌شده وجود ندارد.</div>`}
-  <p class="neo-cashflow-note">مبنای پیش‌بینی، مانده اقساط ثبت‌شده است؛ درآمد، هزینه‌های روزمره و خریدهای ثبت‌نشده در این محاسبه نیستند. معوقات ماه‌های قبل نیز در نیاز ماه جاری لحاظ شده‌اند.</p>
-  <div class="neo-cashflow-actions"><button class="neo-quiet-action" data-nav="cashflow">مدیریت درآمد و هزینه‌ها ${icon('chevron-left')}</button><button class="neo-quiet-action" data-nav="calendar">مشاهده سررسیدها در تقویم ${icon('chevron-left')}</button><button class="neo-quiet-action" data-nav="reports">گزارش مالی کامل ${icon('chevron-left')}</button></div>
+  <p class="neo-cashflow-note">مبنای پیش‌بینی، مانده اقساط ثبت‌شده است. معوقات ماه‌های قبل نیز در نیاز ماه جاری لحاظ شده‌اند.</p>
+  <div class="neo-cashflow-actions"><button class="neo-quiet-action" data-nav="calendar">مشاهده سررسیدها در تقویم ${icon('chevron-left')}</button><button class="neo-quiet-action" data-nav="reports">گزارش کامل ${icon('chevron-left')}</button></div>
  </section>`;
 }
-/* 4.6.0 — personal cash ledger and six-month forecast. */
-function cashEntryOccurrenceDate(entry,key){
- const entryKey=reportMonthKey(entry.date);
- if(entry.recurrence==='once')return entryKey===key?entry.date:null;
- if(key<entryKey)return null;
- const start=jalali(entry.date);
- return addJMonth(entry.date,key-entryKey,start.d);
-}
-function cashEntryOccurrences(entry,key,fromDate=todayISO){
- const date=cashEntryOccurrenceDate(entry,key);
- return date&&date>=fromDate?entry.amount:0;
-}
-function isoDayOffset(iso,days){const date=parseISO(iso);date.setUTCDate(date.getUTCDate()+days);return asISO(date);}
-
-function activeCashAccounts(){return cashAccounts.filter(a=>!a.archived);}
-function cashAccountById(accountId){return cashAccounts.find(a=>a.id===accountId)||null;}
-function defaultCashAccountId(){return 'cash-main';}
-function cashAccountName(accountId){return cashAccountById(accountId)?.name||'حساب اصلی';}
-function cashAccountCurrentBalance(account){
- if(!account||!account.configured)return null;
- let balance=account.balance;
- const firstKey=reportMonthKey(account.balanceDate||todayISO),lastKey=reportMonthKey(todayISO);
- for(const entry of cashEntries){
-  if((entry.accountId||'cash-main')!==account.id)continue;
-  for(let key=firstKey;key<=lastKey;key++){
-   const date=cashEntryOccurrenceDate(entry,key);
-   if(!date||date<=account.balanceDate||date>todayISO)continue;
-   balance+=entry.kind==='income'?entry.amount:-entry.amount;
-  }
- }
- for(const obligation of data)for(const payment of obligation.payments){
-  if(payment.reversedAt||payment.date<=account.balanceDate||payment.date>todayISO)continue;
-  if((payment.accountId||'cash-main')===account.id)balance-=payment.amount;
- }
- // A transfer is a paired movement. Its original movement is retained even
- // after reversal; the reversal is a second, opposite movement on reversedAt.
- for(const transfer of cashTransfers){
-  if(transfer.date>account.balanceDate&&transfer.date<=todayISO){
-   if(transfer.fromAccountId===account.id)balance-=transfer.amount;
-   if(transfer.toAccountId===account.id)balance+=transfer.amount;
-  }
-  if(transfer.reversedAt&&transfer.reversedAt>account.balanceDate&&transfer.reversedAt<=todayISO){
-   if(transfer.fromAccountId===account.id)balance+=transfer.amount;
-   if(transfer.toAccountId===account.id)balance-=transfer.amount;
-  }
- }
- return balance;
-}
-function cashTransferEligibleAccounts(){return activeCashAccounts().filter(a=>a.configured);}
-function cashAccountOptions(selected='cash-main',includeLabel=false){
- const accounts=activeCashAccounts();
- return `${includeLabel?'<option value="">انتخاب حساب</option>':''}${accounts.map(a=>`<option value="${a.id}" ${selected===a.id?'selected':''}>${escapeHTML(a.name)}${a.configured?'':' · موجودی ثبت نشده'}</option>`).join('')}`;
-}
-function cashAccountsPanel(){
- const accounts=activeCashAccounts(),known=accounts.filter(a=>a.configured);
- const total=known.reduce((sum,a)=>sum+(cashAccountCurrentBalance(a)||0),0);
- const allKnown=accounts.length>0&&known.length===accounts.length;
- const labels={bank:'حساب بانکی',cash:'وجه نقد',wallet:'کیف پول دیجیتال',other:'سایر'};
- const symbols={bank:'building',cash:'wallet',wallet:'wallet',other:'credit-card'};
- return `<section class="cash-accounts-panel"><div class="cash-accounts-head"><div><h3>حساب‌ها و کیف پول‌های من</h3><p>${fnum(accounts.length)} حساب فعال · موجودی‌ها مستقل ثبت می‌شوند</p></div><button type="button" class="btn primary" data-action="cash-account-add">${icon('plus')} افزودن حساب</button></div><div class="cash-accounts-total"><span>${allKnown?'مجموع موجودی فعلی':'مجموع موجودی ثبت‌شده · برخی حساب‌ها ناقص‌اند'}</span><strong>${state.hideAmounts?'••••••':fmt(total)} <small>تومان</small></strong></div><div class="cash-account-list">${accounts.map(a=>{const current=cashAccountCurrentBalance(a);return `<article class="cash-account-item"><span class="cash-account-symbol">${icon(symbols[a.type]||'wallet')}</span><div class="cash-account-info"><strong>${escapeHTML(a.name)}</strong><small>${labels[a.type]||'سایر'} · ${a.configured?'موجودی ثبت‌شده: '+jText(a.balanceDate,true):'موجودی ثبت نشده'}</small></div><strong class="cash-account-balance">${a.configured?(state.hideAmounts?'••••':fmt(current)):'—'} <small>تومان</small></strong><div class="cash-account-actions"><button type="button" data-action="cash-account-edit" data-id="${a.id}">ویرایش</button>${a.id!=='cash-main'?`<button type="button" data-action="cash-account-archive" data-id="${a.id}">بایگانی</button>`:''}</div></article>`;}).join('')}</div><small class="muted">موجودی فعلی هر حساب از تاریخ مبنای خودش با درآمدها، هزینه‌ها، پرداخت‌های اقساط و انتقال‌های بین حسابی محاسبه می‌شود.</small></section>`;
-}
-function cashAccountOpen(accountId=''){
- const account=cashAccountById(accountId);
- state.cashAccountModal=account?{...account}:{id:'',name:'',type:'bank',balance:0,configured:true,balanceDate:todayISO,archived:false};
- render();
-}
-function cashAccountModalView(){
- const a=state.cashAccountModal;if(!a)return '';
- const types={bank:'حساب بانکی',cash:'وجه نقد',wallet:'کیف پول دیجیتال',other:'سایر'};
- return `<div class="modal-backdrop cash-account-backdrop" data-action="cash-account-close"><section class="modal cash-account-modal" role="dialog" aria-modal="true" aria-labelledby="cash-account-title"><div class="modal-head"><h2 id="cash-account-title">${a.id?'ویرایش حساب':'افزودن حساب یا کیف پول'}</h2><button type="button" class="close-btn" data-action="cash-account-close" aria-label="بستن">${icon('close')}</button></div><div class="modal-form"><div class="field"><label for="cash-account-name">نام حساب *</label><input id="cash-account-name" maxlength="50" value="${escapeHTML(a.name)}" placeholder="مثلاً بانک ملت - کارت اصلی"></div><div class="field"><label for="cash-account-type">نوع حساب</label><select id="cash-account-type">${Object.entries(types).map(([k,v])=>`<option value="${k}" ${a.type===k?'selected':''}>${v}</option>`).join('')}</select></div><div class="field"><label for="cash-account-balance">موجودی پایان روز (تومان) *</label><input id="cash-account-balance" data-money-input="true" inputmode="numeric" value="${escapeHTML(groupedInput(a.balance))}" placeholder="مثلاً ۲۵,۰۰۰,۰۰۰"></div><div class="field"><label>تاریخ موجودی *</label>${dateFieldButton('cash-account-date',jText(a.balanceDate||todayISO,true),'cash-account-balance')}</div><small class="muted">موجودی باید مربوط به پایان روز انتخابی باشد. درآمدها، هزینه‌ها و پرداخت‌های بعد از آن به‌صورت خودکار در موجودی فعلی حساب می‌شوند.</small><div class="row-inline"><button type="button" class="btn primary" data-action="cash-account-save">${icon('check')} ذخیره حساب</button><button type="button" class="btn" data-action="cash-account-close">انصراف</button></div></div></section></div>`;
-}
-function cashAccountSave(){
- const a=state.cashAccountModal;if(!a)return;
- const name=document.getElementById('cash-account-name')?.value.trim()||'',type=document.getElementById('cash-account-type')?.value||'bank',raw=document.getElementById('cash-account-balance')?.value??'',balance=number(raw),balanceDate=a.balanceDate||todayISO;
- if(name.length<2||name.length>50||!['bank','cash','wallet','other'].includes(type)||raw.trim()===''||!Number.isSafeInteger(balance)||balance<0||balance>1e12||!validISO(balanceDate)||balanceDate>todayISO){toast('نام، نوع، موجودی یا تاریخ حساب را بررسی کن.','error');return;}
- if(!a.id&&cashAccounts.length>=50){toast('حداکثر ۵۰ حساب قابل ثبت است.','error');return;}
- const record={id:a.id||('cash-'+id()),name,type,balance,configured:true,balanceDate,archived:false};
- const next=cashAccounts.some(x=>x.id===record.id)?cashAccounts.map(x=>x.id===record.id?record:x):[...cashAccounts,record];
- if(!commit(data,cashEntries,cashSettings,next))return;
- state.cashAccountModal=null;state.datePicker=null;render();toast(a.id?'حساب به‌روزرسانی شد.':'حساب جدید اضافه شد.');
-}
-function cashTransferOpen(){
- const eligible=cashTransferEligibleAccounts();
- if(eligible.length<2){toast('برای انتقال وجه، دست‌کم دو حساب فعال با موجودی ثبت‌شده لازم است.','error');return;}
- state.cashTransferModal={fromAccountId:eligible[0].id,toAccountId:eligible[1].id,amount:'',date:todayISO,note:''};
- render();
-}
-function cashTransferModalView(){
- const t=state.cashTransferModal;if(!t)return '';
- const accounts=cashTransferEligibleAccounts();
- if(accounts.length<2)return '';
- const options=(selected)=>accounts.map(a=>`<option value="${a.id}" ${selected===a.id?'selected':''}>${escapeHTML(a.name)}</option>`).join('');
- const source=cashAccountById(t.fromAccountId),destination=cashAccountById(t.toAccountId),sourceBalance=source?cashAccountCurrentBalance(source):null;
- return `<div class="modal-backdrop cash-transfer-backdrop" data-action="cash-transfer-close"><section class="modal cash-transfer-modal" role="dialog" aria-modal="true" aria-labelledby="cash-transfer-heading"><div class="modal-head"><h2 id="cash-transfer-heading">انتقال وجه بین حساب‌ها</h2><button type="button" class="close-btn" data-action="cash-transfer-close" aria-label="بستن">${icon('close')}</button></div><div class="modal-form"><div class="field"><label for="cash-transfer-from">حساب مبدأ *</label><select id="cash-transfer-from">${options(t.fromAccountId)}</select></div><div class="field"><label for="cash-transfer-to">حساب مقصد *</label><select id="cash-transfer-to">${options(t.toAccountId)}</select></div><div class="cash-transfer-balance-note">${source?`موجودی فعلی حساب مبدأ: <strong>${state.hideAmounts?'••••':fmt(sourceBalance)} تومان</strong><br>تاریخ مبنای مبدأ: ${jText(source.balanceDate,true)}`:'حساب مبدأ را انتخاب کن.'}${destination?`<br>تاریخ مبنای مقصد: ${jText(destination.balanceDate,true)}`:''}<br>موجودی مبنا پایان روز است؛ اگر تاریخ انتقال در یا پیش از تاریخ مبنای هر حساب باشد، اثر آن برای همان حساب از قبل در موجودی مبنا لحاظ‌شده فرض می‌شود. برای اعمال تغییر، تاریخ انتقال باید بعد از تاریخ مبنای آن حساب باشد.</div><div class="field"><label for="cash-transfer-amount">مبلغ انتقال (تومان) *</label><input id="cash-transfer-amount" data-money-input="true" inputmode="numeric" autocomplete="off" value="${escapeHTML(groupedInput(t.amount))}" placeholder="مثلاً ۲,۰۰۰,۰۰۰"></div><div class="field"><label>تاریخ انتقال *</label>${dateFieldButton('cash-transfer-date',jText(t.date||todayISO,true),'cash-transfer')}</div><div class="field"><label for="cash-transfer-note">توضیحات (اختیاری)</label><input id="cash-transfer-note" maxlength="250" value="${escapeHTML(t.note||'')}" placeholder="مثلاً انتقال برای خرید"></div><div class="row-inline"><button type="button" class="btn primary" data-action="cash-transfer-save">${icon('check')} ثبت انتقال</button><button type="button" class="btn" data-action="cash-transfer-close">انصراف</button></div></div></section></div>`;
-}
-function cashTransferSave(){
- const t=state.cashTransferModal;if(!t)return;
- t.fromAccountId=document.getElementById('cash-transfer-from')?.value||'';
- t.toAccountId=document.getElementById('cash-transfer-to')?.value||'';
- t.amount=document.getElementById('cash-transfer-amount')?.value||'';
- t.note=document.getElementById('cash-transfer-note')?.value.trim()||'';
- const amount=number(t.amount),from=cashAccountById(t.fromAccountId),to=cashAccountById(t.toAccountId),date=t.date||todayISO;
- if(!from||!to||from.archived||to.archived||!from.configured||!to.configured||from.id===to.id||!Number.isSafeInteger(amount)||amount<=0||amount>1e12||!validISO(date)||date>todayISO||t.note.length>250){toast('حساب مبدأ و مقصد، مبلغ یا تاریخ انتقال را بررسی کن.','error');return;}
- if(cashTransfers.length>=5000){toast('تعداد سوابق انتقال به سقف مجاز رسیده است.','error');return;}
- const current=cashAccountCurrentBalance(from);
- if(current!==null&&date>from.balanceDate&&amount>current&&!window.confirm(`مبلغ انتقال از موجودی فعلی «${from.name}» بیشتر است. موجودی این حساب منفی می‌شود. با این حال انتقال ثبت شود؟`))return;
- const record={id:id(),fromAccountId:from.id,toAccountId:to.id,amount,date,note:t.note};
- if(!commit(data,cashEntries,cashSettings,cashAccounts,[...cashTransfers,record]))return;
- state.cashTransferModal=null;state.datePicker=null;render();toast('انتقال وجه ثبت شد؛ مجموع موجودی حساب‌ها تغییر نکرد.');
-}
-function reverseCashTransfer(transferId){
- const transfer=cashTransfers.find(x=>x.id===transferId);if(!transfer||transfer.reversedAt)return;
- const reason=window.prompt('دلیل ابطال انتقال را وارد کن (حداکثر ۲۰۰ نویسه):','ثبت اشتباه');
- if(reason===null)return;
- if(!reason.trim()||reason.trim().length>200){toast('دلیل ابطال را وارد کن.','error');return;}
- if(!window.confirm(`انتقال ${fmt(transfer.amount)} تومانی از «${cashAccountName(transfer.fromAccountId)}» به «${cashAccountName(transfer.toAccountId)}» باطل شود؟ سابقه حفظ می‌شود و اثر مالی آن از امروز برمی‌گردد.`))return;
- const next=cashTransfers.map(x=>x.id===transfer.id?{...x,reversedAt:todayISO,reverseReason:reason.trim()}:x);
- if(!commit(data,cashEntries,cashSettings,cashAccounts,next))return;
- render();toast('انتقال باطل شد؛ سابقه آن حفظ و اثر مالی معکوس ثبت شد.');
-}
-
-function cashLedgerForecast(span=6){
- span=Math.max(1,Math.min(24,Math.floor(Number(span)||6)));
- const installmentModel=cashflowForecast(span);
- const rows=installmentModel.rows.map(row=>({key:row.key,income:0,expense:0,installments:row.amount,installmentCount:row.count,overdueAmount:row.overdueAmount,obligationsCount:row.obligationsCount,net:0,balance:null}));
- const accounts=activeCashAccounts(),balanceKnown=accounts.length>0&&accounts.every(a=>a.configured);
- let historicalIncome=0,historicalExpense=0,historicalPayments=0;
- if(balanceKnown)for(const account of accounts){
-  const firstKey=reportMonthKey(account.balanceDate||todayISO),lastKey=reportMonthKey(todayISO);
-  for(const entry of cashEntries){
-   if((entry.accountId||'cash-main')!==account.id)continue;
-   for(let key=firstKey;key<=lastKey;key++){
-    const date=cashEntryOccurrenceDate(entry,key);
-    if(!date||date<=account.balanceDate||date>todayISO)continue;
-    if(entry.kind==='income')historicalIncome+=entry.amount;else historicalExpense+=entry.amount;
-   }
-  }
-  for(const obligation of data)for(const payment of obligation.payments){
-   if(payment.reversedAt||payment.date<=account.balanceDate||payment.date>todayISO)continue;
-   if((payment.accountId||'cash-main')===account.id)historicalPayments+=payment.amount;
-  }
- }
- const openingBalance=balanceKnown?accounts.reduce((sum,a)=>sum+(cashAccountCurrentBalance(a)||0),0):null;
- const balanceDate=todayISO;
- const forecastStartDate=balanceKnown?isoDayOffset(todayISO,1):todayISO;
- const activeIds=new Set(accounts.map(a=>a.id));
- for(const entry of cashEntries){
-  if(!activeIds.has(entry.accountId||'cash-main'))continue;
-  for(const row of rows){
-   const amount=cashEntryOccurrences(entry,row.key,forecastStartDate);
-   if(entry.kind==='income')row.income+=amount;else row.expense+=amount;
-  }
- }
- let running=balanceKnown?openingBalance:0;
- for(const row of rows){row.net=row.income-row.expense-row.installments;if(balanceKnown){running+=row.net;row.balance=running;}}
- const totalIncome=rows.reduce((n,r)=>n+r.income,0),totalExpense=rows.reduce((n,r)=>n+r.expense,0),totalInstallments=rows.reduce((n,r)=>n+r.installments,0),totalNet=totalIncome-totalExpense-totalInstallments;
- return {rows,balanceKnown,balanceDate,opening:openingBalance,anchorBalance:openingBalance,historicalIncome,historicalExpense,historicalPayments,forecastStartDate,totalIncome,totalExpense,totalInstallments,totalNet,ending:balanceKnown?running:null,minimum:balanceKnown?Math.min(openingBalance,...rows.map(r=>r.balance)):null,shortage:balanceKnown?rows.filter(r=>r.balance<0):[],overdueAmount:installmentModel.overdueAmount,overdueCount:installmentModel.overdueCount};
-}
-function cashEntryOpen(kind='expense',entryId=''){
- const entry=cashEntries.find(x=>x.id===entryId);
- const entryKind=entry?.kind||(kind==='income'?'income':'expense');
- const fallbackCategory=cashCategories.find(c=>c.kind===entryKind);
- state.cashEntryModal=entry?{...entry,categoryId:entry.categoryId||cashCategoryByName(entryKind,entry.category)?.id||fallbackCategory?.id}:{id:'',kind:entryKind,title:'',amount:'',date:todayISO,recurrence:'once',category: fallbackCategory?.name||'',categoryId:fallbackCategory?.id||'',note:'',accountId:defaultCashAccountId()};
- if(!state.cashEntryModal.accountId)state.cashEntryModal.accountId=defaultCashAccountId();
- render();
-}
-function cashEntryModal(){
- const e=state.cashEntryModal;if(!e)return '';
- const income=e.kind==='income',categories=cashCategories.filter(c=>c.kind===e.kind);
- const selected=e.categoryId||cashCategoryByName(e.kind,e.category)?.id||categories[0]?.id||'';
- return `<div class="modal-backdrop cash-entry-backdrop" data-action="cash-entry-close"><section class="modal cash-entry-modal" role="dialog" aria-modal="true" aria-labelledby="cash-entry-heading"><div class="modal-head"><h2 id="cash-entry-heading">${e.id?'ویرایش':'ثبت'} ${income?'درآمد':'هزینه'}</h2><button type="button" class="close-btn" data-action="cash-entry-close" aria-label="بستن">${icon('close')}</button></div><div class="cash-kind-switch"><button type="button" class="${income?'active':''}" data-action="cash-entry-kind" data-kind="income">${icon('arrow-down-left')} درآمد</button><button type="button" class="${!income?'active':''}" data-action="cash-entry-kind" data-kind="expense">${icon('arrow-up-left')} هزینه</button></div><div class="modal-form"><div class="field"><label for="cash-title">عنوان *</label><input id="cash-title" maxlength="80" value="${escapeHTML(e.title)}" placeholder="${income?'مثلاً حقوق ماهانه':'مثلاً اجاره خانه'}" /></div><div class="field"><label for="cash-amount">مبلغ (تومان) *</label><input id="cash-amount" data-money-input="true" inputmode="numeric" value="${escapeHTML(groupedInput(e.amount))}" placeholder="مثلاً ۳۰,۰۰۰,۰۰۰" /></div><div class="field"><label for="cash-account-id">حساب دریافت / پرداخت</label><select id="cash-account-id">${cashAccountOptions(e.accountId||defaultCashAccountId())}</select></div><div class="field"><label>تاریخ شروع / سررسید *</label>${dateFieldButton('cash-entry-date',jText(e.date,true),'cash')}</div><div class="form-grid cash-entry-grid"><div class="field"><label for="cash-category">دسته‌بندی</label><select id="cash-category">${categories.map(c=>`<option value="${escapeHTML(c.id)}" ${selected===c.id?'selected':''}>${escapeHTML(c.name)}</option>`).join('')}</select><small class="muted">برای افزودن یا ویرایش دسته‌بندی‌ها، از بخش مدیریت دسته‌بندی‌ها استفاده کن.</small></div><div class="field"><label for="cash-recurrence">تکرار</label><select id="cash-recurrence"><option value="once" ${e.recurrence==='once'?'selected':''}>فقط یک‌بار</option><option value="monthly" ${e.recurrence==='monthly'?'selected':''}>هر ماه</option></select></div></div><div class="field"><label for="cash-note">یادداشت (اختیاری)</label><input id="cash-note" maxlength="250" value="${escapeHTML(e.note)}" placeholder="توضیح کوتاه" /></div><div class="row-inline"><button type="button" class="btn primary" data-action="cash-entry-save">${icon('check')} ذخیره</button><button type="button" class="btn" data-action="cash-entry-close">انصراف</button></div></div></section></div>`;
-}
-function cashCategoryManagerPanel(){
- const kind=state.categoryKind==='income'?'income':'expense';
- const list=cashCategories.filter(c=>c.kind===kind);
- const count=kind==='income'?'درآمد':'هزینه';
- return `<section class="panel cash-category-panel"><div class="panel-head"><div><h3>مدیریت دسته‌بندی‌ها</h3><small>دسته‌بندی‌های پیش‌فرض و شخصی ${count}‌ها</small></div>${icon('list')}</div><div class="cash-category-toolbar"><div class="cash-category-tabs" role="group" aria-label="نوع دسته‌بندی"><button type="button" class="${kind==='income'?'active':''}" data-action="cash-category-kind" data-kind="income">درآمدها</button><button type="button" class="${kind==='expense'?'active':''}" data-action="cash-category-kind" data-kind="expense">هزینه‌ها</button></div><button type="button" class="btn primary" data-action="cash-category-add">${icon('plus')} دسته‌بندی جدید</button></div>${cloud.user?`<div class="cash-info-note">${icon('info')} برای حفظ دسته‌بندی‌های شخصی، همه دستگاه‌های متصل به این حساب باید نسخه ۴.۹.۰ یا جدیدتر قسط‌یار را اجرا کنند.</div>`:''}<div class="cash-category-list">${list.map(c=>{const used=cashEntries.filter(e=>e.categoryId===c.id).length;return `<article class="cash-category-item"><span>${icon(c.isDefault?'shield':'list')}</span><div><strong>${escapeHTML(c.name)}</strong><small>${c.isDefault?'پیش‌فرض و ثابت':`شخصی · ${fnum(used)} تراکنش`}</small></div>${c.isDefault?`<span class="muted" title="دسته‌بندی پیش‌فرض قابل تغییر نیست">${icon('shield')}</span>`:`<div class="cash-category-actions"><button type="button" data-action="cash-category-edit" data-id="${escapeHTML(c.id)}" aria-label="ویرایش ${escapeHTML(c.name)}">${icon('edit')}</button><button type="button" data-action="cash-category-delete" data-id="${escapeHTML(c.id)}" aria-label="حذف ${escapeHTML(c.name)}">${icon('trash')}</button></div>`}</article>`;}).join('')}</div><p class="cashflow-footnote">دسته‌بندی‌های پیش‌فرض قابل حذف یا تغییر نام نیستند. برای حذف دسته‌بندی شخصی دارای تراکنش، ابتدا باید مقصد جایگزین انتخاب شود.</p></section>`;
-}
-function cashCategoryReportPanel(){
- const kind=state.categoryReportKind==='income'?'income':'expense';
- const monthKey=Number.isSafeInteger(state.cashCategoryReportMonth)?state.cashCategoryReportMonth:reportCurrentKey();
- const groups=new Map();
- for(const entry of cashEntries){
-  if(entry.kind!==kind)continue;
-  const occurrence=cashEntryOccurrenceDate(entry,monthKey);if(!occurrence)continue;
-  const category=cashCategoryById(entry.categoryId)||cashCategoryByName(kind,entry.category);
-  if(!category)continue;
-  const current=groups.get(category.id)||{id:category.id,name:category.name,amount:0,count:0};current.amount+=entry.amount;current.count++;groups.set(category.id,current);
- }
- const rows=[...groups.values()].sort((a,b)=>b.amount-a.amount||a.name.localeCompare(b.name,'fa'));
- const total=rows.reduce((sum,row)=>sum+row.amount,0),max=rows[0]?.amount||1;
- const current=reportCurrentKey(),options=Array.from({length:16},(_,i)=>current-12+i);
- return `<section class="panel cash-category-report"><div class="panel-head"><div><h3>گزارش بر اساس دسته‌بندی</h3><small>جمع مبالغ ثبت‌شده و تکرارشونده در ماه انتخابی</small></div>${icon('chart')}</div><div class="cash-category-report-head"><div class="cash-category-tabs" role="group" aria-label="نوع گزارش"><button type="button" class="${kind==='income'?'active':''}" data-action="cash-category-report-kind" data-kind="income">درآمد</button><button type="button" class="${kind==='expense'?'active':''}" data-action="cash-category-report-kind" data-kind="expense">هزینه</button></div><select id="cash-category-report-month" aria-label="ماه گزارش">${options.map(key=>`<option value="${key}" ${key===monthKey?'selected':''}>${reportLabel(key)}</option>`).join('')}</select></div><div class="cash-category-report-total"><span>مجموع ${kind==='income'?'درآمد':'هزینه'} · ${reportLabel(monthKey)}</span><strong>${state.hideAmounts?'••••••':fmt(total)} تومان</strong></div>${rows.length?rows.map(row=>`<div class="cash-category-report-row"><div><strong>${escapeHTML(row.name)}</strong><small>${fnum(row.count)} مورد · ${total?fnum(Math.round(row.amount/total*100)):'۰'}٪ از مجموع</small></div><b>${state.hideAmounts?'••••':fmt(row.amount)} تومان</b><div class="cash-category-meter"><i style="width:${Math.round(row.amount/max*100)}%"></i></div></div>`).join(''):`<div class="cash-empty"><strong>برای این ماه موردی ثبت نشده است</strong><p>با ثبت درآمد یا هزینه، گزارش دسته‌بندی در این قسمت نمایش داده می‌شود.</p></div>`}<p class="cashflow-footnote">درآمدها و هزینه‌های یک‌باره و تکرارشونده براساس ماه انتخابی محاسبه می‌شوند. انتقال بین حساب‌ها در این گزارش وارد نمی‌شود.</p></section>`;
-}
-function cashCategoryModalView(){
- const c=state.cashCategoryModal;if(!c)return '';
- return `<div class="modal-backdrop cash-category-backdrop" data-action="cash-category-modal-close"><section class="modal cash-category-modal" role="dialog" aria-modal="true" aria-labelledby="cash-category-modal-title"><div class="modal-head"><h2 id="cash-category-modal-title">${c.id?'ویرایش دسته‌بندی':'دسته‌بندی جدید'}</h2><button type="button" class="close-btn" data-action="cash-category-modal-close" aria-label="بستن">${icon('close')}</button></div><div class="modal-form"><div class="field"><label>نوع دسته‌بندی</label><input value="${c.kind==='income'?'درآمد':'هزینه'}" disabled /></div><div class="field"><label for="cash-category-name">نام دسته‌بندی *</label><input id="cash-category-name" maxlength="50" value="${escapeHTML(c.name)}" placeholder="مثلاً آموزش یا نگهداری خودرو" autocomplete="off" /></div><p class="muted small">نام باید بین ۲ تا ۵۰ نویسه باشد و در همین گروه تکراری نباشد.</p><div class="row-inline"><button type="button" class="btn primary" data-action="cash-category-save">${icon('check')} ذخیره</button><button type="button" class="btn" data-action="cash-category-modal-close">انصراف</button></div></div></section></div>`;
-}
-function cashCategoryDeleteView(){
- const modal=state.cashCategoryDeleteModal;if(!modal)return '';
- const category=cashCategoryById(modal.id);if(!category)return '';
- const used=cashEntries.filter(e=>e.categoryId===category.id).length;
- const replacements=cashCategories.filter(c=>c.kind===category.kind&&c.id!==category.id);
- return `<div class="modal-backdrop cash-category-backdrop" data-action="cash-category-delete-close"><section class="modal cash-category-modal" role="dialog" aria-modal="true" aria-labelledby="cash-category-delete-title"><div class="modal-head"><h2 id="cash-category-delete-title">حذف دسته‌بندی</h2><button type="button" class="close-btn" data-action="cash-category-delete-close" aria-label="بستن">${icon('close')}</button></div><div class="modal-form"><p>دسته‌بندی «<strong>${escapeHTML(category.name)}</strong>» حذف شود؟</p>${used?`<div class="cash-warning-note">${icon('alert-triangle')} این دسته‌بندی به ${fnum(used)} تراکنش متصل است. برای حفظ سوابق، همه آن‌ها به دسته‌بندی جایگزین منتقل می‌شوند.</div><div class="field"><label for="cash-category-replacement">دسته‌بندی جایگزین *</label><select id="cash-category-replacement">${replacements.map(c=>`<option value="${escapeHTML(c.id)}">${escapeHTML(c.name)}</option>`).join('')}</select></div>`:`<p class="muted small">هیچ تراکنشی به این دسته‌بندی متصل نیست.</p>`}<div class="row-inline"><button type="button" class="btn danger" data-action="cash-category-delete-confirm">${icon('trash')} ${used?'انتقال تراکنش‌ها و حذف':'حذف دسته‌بندی'}</button><button type="button" class="btn" data-action="cash-category-delete-close">انصراف</button></div></div></section></div>`;
-}
-function cashCategorySave(){
- const modal=state.cashCategoryModal;if(!modal)return;
- const name=document.getElementById('cash-category-name')?.value.trim()||'';
- if(name.length<2||name.length>50){toast('نام دسته‌بندی باید بین ۲ تا ۵۰ نویسه باشد.','error');return;}
- const duplicate=cashCategories.find(c=>c.kind===modal.kind&&categoryNameKey(c.name)===categoryNameKey(name)&&c.id!==modal.id);
- if(duplicate){toast('این نام در همین گروه قبلاً ثبت شده است.','error');return;}
- let nextCategories;
- if(modal.id){
-  const existing=cashCategoryById(modal.id);if(!existing||existing.isDefault){toast('دسته‌بندی پیش‌فرض قابل ویرایش نیست.','error');return;}
-  nextCategories=cashCategories.map(c=>c.id===existing.id?{...c,name}:c);
-  const nextEntries=cashEntries.map(e=>e.categoryId===existing.id?{...e,category:name}:e);
-  if(!commit(data,nextEntries,cashSettings,cashAccounts,cashTransfers,nextCategories))return;
- }else{
-  if(cashCategories.length>=200){toast('حداکثر ۲۰۰ دسته‌بندی قابل ثبت است.','error');return;}
-  const record={id:'cat-'+id(),name,kind:modal.kind,isDefault:false};nextCategories=[...cashCategories,record];
-  if(!commit(data,cashEntries,cashSettings,cashAccounts,cashTransfers,nextCategories))return;
- }
- state.cashCategoryModal=null;render();toast(modal.id?'نام دسته‌بندی و سوابق آن به‌روزرسانی شد.':'دسته‌بندی جدید اضافه شد.');
-}
-function cashCategoryDeleteConfirm(){
- const modal=state.cashCategoryDeleteModal;if(!modal)return;
- const category=cashCategoryById(modal.id);if(!category||category.isDefault){toast('دسته‌بندی پیش‌فرض قابل حذف نیست.','error');state.cashCategoryDeleteModal=null;render();return;}
- const used=cashEntries.filter(e=>e.categoryId===category.id);
- let nextEntries=cashEntries;
- if(used.length){
-  const replacementId=document.getElementById('cash-category-replacement')?.value||'';
-  const replacement=cashCategoryById(replacementId);
-  if(!replacement||replacement.kind!==category.kind||replacement.id===category.id){toast('یک دسته‌بندی جایگزین معتبر انتخاب کن.','error');return;}
-  nextEntries=cashEntries.map(e=>e.categoryId===category.id?{...e,categoryId:replacement.id,category:replacement.name}:e);
- }
- const nextCategories=cashCategories.filter(c=>c.id!==category.id);
- if(!commit(data,nextEntries,cashSettings,cashAccounts,cashTransfers,nextCategories))return;
- state.cashCategoryDeleteModal=null;render();toast(used.length?'تراکنش‌ها به دسته‌بندی جایگزین منتقل و دسته‌بندی حذف شد.':'دسته‌بندی حذف شد.');
-}
-function cashCategoryKindChange(kind){state.categoryKind=kind==='income'?'income':'expense';render();}
-function cashTransfersPanel(){
- const rows=cashTransfers.slice().sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id))).map(t=>`<article class="cash-transfer-row"><span class="cash-transfer-icon">${icon('transfer')}</span><div class="cash-transfer-main"><strong>از ${escapeHTML(cashAccountName(t.fromAccountId))} به ${escapeHTML(cashAccountName(t.toAccountId))}</strong><small>${jText(t.date,true)}${t.note?' · '+escapeHTML(t.note):''}</small>${t.reversedAt?`<span class="cash-transfer-status">باطل‌شده در ${jText(t.reversedAt,true)}</span><small>دلیل: ${escapeHTML(t.reverseReason||'—')}</small>`:''}</div><b class="cash-transfer-amount">${state.hideAmounts?'••••':fmt(t.amount)} <small>تومان</small></b>${!t.reversedAt?`<div class="cash-transfer-actions"><button type="button" class="danger" data-action="cash-transfer-reverse" data-id="${t.id}">ابطال انتقال</button></div>`:''}</article>`).join('');
- return `<section class="panel cash-transfer-panel"><div class="panel-head"><div><h3>انتقال‌های بین حسابی</h3><small>${fnum(cashTransfers.length)} سابقه · خارج از درآمد و هزینه · اصلاح با ابطال و ثبت مجدد</small></div></div>${rows?`<div class="cash-transfer-list">${rows}</div>`:`<div class="cash-transfer-empty"><strong>هنوز انتقالی ثبت نشده است</strong><br>برای جابه‌جایی پول بین حساب‌های خودت، گزینه «انتقال وجه» را انتخاب کن.</div>`}</section>`;
-}
-function cashflowPage(){
- const model=cashLedgerForecast(6),money=v=>state.hideAmounts?'••••••':fmt(v);
- const rows=model.rows.map((r,i)=>`<article class="cash-month-card ${i===0?'current':''} ${model.balanceKnown&&r.balance<0?'negative':''}"><div class="cash-month-top"><strong>${reportLabel(r.key)}</strong>${i===0?'<span>ماه جاری</span>':''}</div><div class="cash-month-net">${model.balanceKnown?`موجودی پایان ماه (برآورد): <b>${money(r.balance)} تومان</b>`:`مانده برآوردی: <b>${r.net>=0?'+':''}${money(r.net)} تومان</b>`}</div><div class="cash-month-lines"><span>درآمد <b>${money(r.income)}</b></span><span>هزینه <b>${money(r.expense)}</b></span><span>اقساط <b>${money(r.installments)}</b></span></div>${r.overdueAmount?`<small class="cash-overdue-note">شامل ${money(r.overdueAmount)} تومان معوق</small>`:''}</article>`).join('');
- const entries=cashEntries.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`<article class="cash-ledger-row ${e.kind}"><span class="cash-ledger-icon">${icon(e.kind==='income'?'arrow-down-left':'arrow-up-left')}</span><div class="cash-ledger-main"><strong>${escapeHTML(e.title)}</strong><small>${escapeHTML(e.category)} · ${escapeHTML(cashAccountName(e.accountId||'cash-main'))} · ${jText(e.date,true)} · ${e.recurrence==='monthly'?'ماهانه':'یک‌باره'}</small>${e.note?`<small>${escapeHTML(e.note)}</small>`:''}</div><b class="cash-ledger-amount">${e.kind==='income'?'+':'−'}${money(e.amount)} <small>تومان</small></b><div class="cash-ledger-actions"><button type="button" data-action="cash-entry-edit" data-id="${e.id}" aria-label="ویرایش ${escapeHTML(e.title)}">${icon('edit')}</button><button type="button" data-action="cash-entry-delete" data-id="${e.id}" aria-label="حذف ${escapeHTML(e.title)}">${icon('trash')}</button></div></article>`).join('');
- return `<section class="cashflow-page"><div class="cashflow-intro"><div><span class="neo-kicker">مدیریت مالی شخصی</span><h2>درآمد و هزینه من</h2><p>درآمدها و هزینه‌ها را ثبت کن تا در کنار اقساط، تصویر روشن‌تری از ماه‌های آینده داشته باشی.</p></div><div class="cashflow-add-actions"><button class="btn primary" data-action="cash-entry-open" data-kind="income">${icon('plus')} ثبت درآمد</button><button class="btn" data-action="cash-entry-open" data-kind="expense">${icon('plus')} ثبت هزینه</button><button class="btn" data-action="cash-transfer-open" ${cashTransferEligibleAccounts().length<2?'disabled title="برای انتقال، دو حساب با موجودی ثبت‌شده لازم است"':''}>${icon('transfer')} انتقال وجه</button></div></div>
- ${cashAccountsPanel()}
- ${cashTransfersPanel()}
- ${cashCategoryManagerPanel()}
- ${cashCategoryReportPanel()}
- <div class="cash-kpi-grid"><article><span>درآمد برآوردی · ۶ ماه</span><strong>${money(model.totalIncome)} <small>تومان</small></strong></article><article><span>هزینه‌های برآوردی · ۶ ماه</span><strong>${money(model.totalExpense)} <small>تومان</small></strong></article><article><span>اقساط و تعهدات · ۶ ماه</span><strong>${money(model.totalInstallments)} <small>تومان</small></strong></article><article class="${model.balanceKnown&&model.ending<0?'negative':''}"><span>${model.balanceKnown?'مانده پایان ماه ششم':'مانده برآوردی شش‌ماهه'}</span><strong>${model.balanceKnown?money(model.ending):`${model.totalNet>=0?'+':''}${money(model.totalNet)}`} <small>تومان</small></strong></article></div>
- ${!model.balanceKnown?`<div class="cash-info-note">${icon('info')} هنوز موجودی حساب‌ها را ثبت نکرده‌ای؛ فعلاً جمع درآمد، هزینه و اقساط را می‌بینی. پس از ثبت موجودی، وضعیت احتمالی کمبود پول هم نمایش داده می‌شود.</div>`:model.shortage.length?`<div class="cash-warning-note" role="alert">${icon('alert-triangle')} در پیش‌بینی فعلی، موجودی در ${fnum(model.shortage.length)} ماه منفی می‌شود. زمان دریافت درآمدها، هزینه‌ها و موجودی ثبت‌شده را بررسی کن.</div>`:`<div class="cash-good-note">${icon('shield')} بر اساس اطلاعات ثبت‌شده، موجودی پیش‌بینی‌شده در شش ماه آینده منفی نمی‌شود.</div>`}
- <section class="panel cash-forecast-panel"><div class="panel-head"><div><h3>برآورد ماه‌به‌ماه</h3><small>درآمد − هزینه − اقساط · شش ماه آینده</small></div>${icon('chart')}</div><div class="cash-forecast-grid">${rows}</div><p class="muted small">اقساط عقب‌افتاده در مبلغ موردنیاز ماه جاری حساب شده‌اند. درآمدها و هزینه‌هایی که ثبت نکرده‌ای در این برآورد دیده نمی‌شوند. مبلغ قسط را دوباره در بخش هزینه‌ها وارد نکن.</p></section>
- <section class="panel cash-ledger-panel"><div class="panel-head"><div><h3>درآمدها و هزینه‌های ثبت‌شده</h3><small>${fnum(cashEntries.length)} مورد</small></div><div class="row-inline"><button class="btn" data-action="cash-entry-open" data-kind="income">افزودن درآمد</button><button class="btn" data-action="cash-entry-open" data-kind="expense">افزودن هزینه</button></div></div>${entries||`<div class="cash-empty"><strong>هنوز درآمد یا هزینه‌ای ثبت نکرده‌ای</strong><p>برای شروع، حقوق، اجاره، قبوض یا هزینه‌های ثابتت را وارد کن.</p></div>`}</section>
- <p class="cashflow-footnote">این برآورد بر اساس اطلاعاتی است که وارد می‌کنی؛ اطلاعات حساب بانکی به‌صورت خودکار دریافت نمی‌شود.</p></section>`;
-}
-function cashEntrySave(){
- const e=state.cashEntryModal;if(!e)return;
- e.title=document.getElementById('cash-title')?.value.trim()||'';e.amount=document.getElementById('cash-amount')?.value||'';
- e.categoryId=document.getElementById('cash-category')?.value||e.categoryId;e.recurrence=document.getElementById('cash-recurrence')?.value||'once';e.note=document.getElementById('cash-note')?.value.trim()||'';e.accountId=document.getElementById('cash-account-id')?.value||defaultCashAccountId();
- const amount=number(e.amount),category=cashCategoryById(e.categoryId);
- if(e.title.length<2||e.title.length>80||!Number.isSafeInteger(amount)||amount<=0||amount>1e12||!validISO(e.date)||!['once','monthly'].includes(e.recurrence)||!category||category.kind!==e.kind||e.note.length>250||!cashAccountById(e.accountId)||cashAccountById(e.accountId).archived){toast('عنوان، مبلغ، تاریخ، دسته‌بندی یا حساب را بررسی کن.','error');return;}
- const record={id:e.id||id(),kind:e.kind,title:e.title,amount,date:e.date,recurrence:e.recurrence,categoryId:category.id,category:category.name,note:e.note,accountId:e.accountId};
- const next=e.id?cashEntries.map(x=>x.id===e.id?record:x):[...cashEntries,record];
- if(!commit(data,next,cashSettings))return;
- state.cashEntryModal=null;render();toast(e.id?'درآمد یا هزینه ویرایش شد.':'درآمد یا هزینه ثبت شد.');
-}
-
 function reportData(){
  const obligations=state.reportType==='all'?data:data.filter(o=>o.type===state.reportType);
  const current=reportCurrentKey(),start=current+state.reportOffset;
@@ -837,7 +547,7 @@ function reports(){
  const typeLabel=typesList.find(x=>x[0]===state.reportType)?.[1]||'همه';
  const sumFor=(prop)=>rows.reduce((sum,r)=>sum+r[prop],0);
  const biggest=Math.max(1,...model.byType.map(x=>x.total));
- return `<section class="report-page" aria-label="گزارش‌های مالی">
+ return `<section class="report-page" aria-label="گزارش‌ها">
  <div class="report-toolbar"><div class="report-toolbar-left"><strong>نمایش بر اساس نوع تعهد</strong><div class="report-pills" role="group" aria-label="دسته‌بندی تعهدات">${typesList.map(([v,label])=>`<button type="button" data-action="report-type" data-value="${v}" class="${state.reportType===v?'active':''}" aria-pressed="${state.reportType===v}">${label}</button>`).join('')}</div></div><div class="report-toolbar-right"><div class="report-pills" role="group" aria-label="طول بازه گزارش">${[6,12].map(v=>`<button type="button" data-action="report-span" data-value="${v}" class="${state.reportSpan===v?'active':''}" aria-pressed="${state.reportSpan===v}">${fnum(v)} ماه</button>`).join('')}</div><button class="btn" data-action="report-csv" ${data.length?'':'disabled'} title="دانلود گزارش ماهانه CSV">${icon('download')} CSV</button></div></div>
  ${!data.length?`<div class="report-box report-empty">${icon('chart')}<h2>هنوز اطلاعاتی برای گزارش وجود ندارد</h2><p>بعد از ثبت اولین تعهد، نمودارها و جزئیات ماهانه اینجا نمایش داده می‌شوند.</p><button class="btn primary" data-nav="add">${icon('plus')} افزودن تعهد</button></div>`:`
  <div class="report-kpis">
@@ -910,7 +620,7 @@ function calendar(){
  </div><aside class="calendar-side"><div class="panel calendar-agenda"><div class="panel-head"><div><span class="page-eyebrow">جزئیات روز انتخاب‌شده · ${fnum(selected.length)} قسط</span><h3>${jText(state.selectedDay,true)}</h3></div><button type="button" class="btn subtle" data-action="cal-today">امروز</button></div><div class="calendar-day-totals" aria-label="خلاصه مبالغ اقساط روز انتخاب‌شده"><div class="calendar-day-total-main"><span>مجموع مبلغ اقساط</span><strong>${fmt(selectedDue)} <small>تومان</small></strong></div><div><span>مانده قابل پرداخت</span><strong>${fmt(selectedRemaining)} <small>تومان</small></strong></div><div><span>پرداخت‌شده</span><strong>${fmt(selectedPaid)} <small>تومان</small></strong></div></div>${selected.length?`<div class="agenda-list">${selected.map(({o,i,rem,stat})=>`<article class="agenda-item"><div class="agenda-top">${o.providerId?providerMark(o.providerId):typeicon(o.type)}<div><strong>${escapeHTML(o.title)}</strong><small>قسط ${fnum(i.number)} · ${escapeHTML(o.party)}</small></div>${tag(stat)}</div><div class="agenda-bottom"><strong>${fmt(rem>0?rem:i.amount)} <small>تومان ${rem>0?'مانده':'پرداخت‌شده'}</small></strong>${rem>0?`<button type="button" class="btn primary" data-action="pay" data-ob="${o.id}" data-inst="${i.id}">ثبت پرداخت</button>`:`<button type="button" class="btn" data-action="view" data-ob="${o.id}">جزئیات</button>`}</div></article>`).join('')}</div>`:`<div class="cal-empty">${icon('calendar')}<strong>در این روز قسطی ثبت نشده</strong><span>روزهای علامت‌دار رو انتخاب کن.</span></div>`}</div>
  ${nextDays.length?`<div class="panel upcoming-agenda"><h3>سررسیدهای آینده این ماه</h3>${nextDays.map(([iso,items])=>`<button type="button" data-action="cal-day" data-date="${iso}"><span>${jText(iso)}</span><strong>${fnum(items.filter(x=>x.rem>0).length)} قسط</strong>${icon('chevron-left')}</button>`).join('')}</div>`:''}</aside></div></section>`;
 }
-function payModal(){const p=state.payment;if(!p)return '';const o=data.find(x=>x.id===p.ob),i=o?.installments.find(x=>x.id===p.inst);if(!o||!i)return '';return `<div class="modal-backdrop" data-action="close-modal"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="pay-title"><div class="modal-head"><h2 id="pay-title">ثبت پرداخت قسط ${fnum(i.number)}</h2><button class="close-btn" data-action="close-modal" aria-label="بستن">${icon('close')}</button></div><div class="row-list"><span class="muted">تعهد</span><strong>${escapeHTML(o.title)}</strong></div><div class="row-list"><span class="muted">مانده قابل پرداخت</span><strong>${fmt(left(o,i))} تومان</strong></div><div class="modal-form" style="margin-top:16px"><div class="field"><label for="pay-account-id">پرداخت از حساب</label><select id="pay-account-id">${cashAccountOptions(p.accountId||defaultCashAccountId())}</select></div><div class="field"><label>مبلغ پرداختی (تومان) *</label><input id="pay-amount" value="${escapeHTML(groupedInput(p.amount))}" data-money-input="true" inputmode="numeric" /></div><div class="field"><label>تاریخ پرداخت (شمسی) *</label>${dateFieldButton("pay-date",p.date,"pay")}</div><div class="field"><label>توضیح یا شماره پیگیری</label><input id="pay-note" value="${escapeHTML(p.note)}" placeholder="اختیاری" /></div><div class="warn">پرداخت در سوابق می‌ماند و در صورت اشتباه می‌توانی آن را از تب «تاریخچه پرداخت‌ها» با دلیل ابطال کنی.</div><div class="row-inline"><button class="btn primary" data-action="pay-save">${icon('check')} ثبت پرداخت</button><button class="btn" data-action="close-modal">انصراف</button></div></div></section></div>`;}
+function payModal(){const p=state.payment;if(!p)return '';const o=data.find(x=>x.id===p.ob),i=o?.installments.find(x=>x.id===p.inst);if(!o||!i)return '';return `<div class="modal-backdrop" data-action="close-modal"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="pay-title"><div class="modal-head"><h2 id="pay-title">ثبت پرداخت قسط ${fnum(i.number)}</h2><button class="close-btn" data-action="close-modal" aria-label="بستن">${icon('close')}</button></div><div class="row-list"><span class="muted">تعهد</span><strong>${escapeHTML(o.title)}</strong></div><div class="row-list"><span class="muted">مانده قابل پرداخت</span><strong>${fmt(left(o,i))} تومان</strong></div><div class="modal-form" style="margin-top:16px"><div class="field"><label>مبلغ پرداختی (تومان) *</label><input id="pay-amount" value="${escapeHTML(groupedInput(p.amount))}" data-money-input="true" inputmode="numeric" /></div><div class="field"><label>تاریخ پرداخت (شمسی) *</label>${dateFieldButton("pay-date",p.date,"pay")}</div><div class="field"><label>توضیح یا شماره پیگیری</label><input id="pay-note" value="${escapeHTML(p.note)}" placeholder="اختیاری" /></div><div class="warn">پرداخت در سوابق می‌ماند و در صورت اشتباه می‌توانی آن را از تب «تاریخچه پرداخت‌ها» با دلیل ابطال کنی.</div><div class="row-inline"><button class="btn primary" data-action="pay-save">${icon('check')} ثبت پرداخت</button><button class="btn" data-action="close-modal">انصراف</button></div></div></section></div>`;}
 // Phase 2.4: validate imported local data before replacing anything.
 function validISO(s){if(typeof s!=='string'||!/^(19|20|21)\d{2}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T12:00:00Z');return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===s;}
 function validateBackup(parsed){
@@ -924,111 +634,12 @@ function validateBackup(parsed){
   ids.add(o.id);totalRows+=o.installments.length;if(totalRows>10000)throw Error('تعداد اقساط بیش از حد مجاز است.');
   const instIds=new Map();
   const installments=o.installments.map((i,idx)=>{if(!i||!validId(i.id)||ids.has(i.id)||i.number!==idx+1||!safeAmount(i.amount)||!validISO(i.due))throw Error('شماره، مبلغ یا تاریخ یکی از اقساط نامعتبر است.');ids.add(i.id);instIds.set(i.id,i);return {id:i.id,number:i.number,amount:i.amount,due:i.due};});
-  const amounts=new Map();const payments=o.payments.map(p=>{if(!p||!validId(p.id)||ids.has(p.id)||!instIds.has(p.installmentId)||!safeAmount(p.amount)||!validISO(p.date)||typeof p.note!=='string'||p.note.length>250||(p.accountId!==undefined&&!validId(p.accountId))||(p.reversedAt!==undefined&&!validISO(p.reversedAt)))throw Error('یکی از تراکنش‌های فایل معتبر نیست.');ids.add(p.id);if(!p.reversedAt)amounts.set(p.installmentId,(amounts.get(p.installmentId)||0)+p.amount);return {id:p.id,installmentId:p.installmentId,amount:p.amount,date:p.date,note:p.note,accountId:p.accountId||'cash-main',...(p.reversedAt?{reversedAt:p.reversedAt,reverseReason:typeof p.reverseReason==='string'?p.reverseReason.slice(0,200):''}:{})};});
+  const amounts=new Map();const payments=o.payments.map(p=>{if(!p||!validId(p.id)||ids.has(p.id)||!instIds.has(p.installmentId)||!safeAmount(p.amount)||!validISO(p.date)||typeof p.note!=='string'||p.note.length>250||(p.reversedAt!==undefined&&!validISO(p.reversedAt)))throw Error('یکی از تراکنش‌های فایل معتبر نیست.');ids.add(p.id);if(!p.reversedAt)amounts.set(p.installmentId,(amounts.get(p.installmentId)||0)+p.amount);return {id:p.id,installmentId:p.installmentId,amount:p.amount,date:p.date,note:p.note,...(p.reversedAt?{reversedAt:p.reversedAt,reverseReason:typeof p.reverseReason==='string'?p.reverseReason.slice(0,200):''}:{})};});
   for(const i of installments)if((amounts.get(i.id)||0)>i.amount)throw Error('مجموع پرداخت‌ها از مبلغ یک قسط بیشتر است.');
   let changes=[];if(o.changes!==undefined){if(!Array.isArray(o.changes)||o.changes.length>1000)throw Error('تعداد سوابق اصلاحات نامعتبر است.');changes=o.changes.map(c=>{if(!c||!validId(c.id)||!validISO(c.date)||typeof c.summary!=='string'||c.summary.length>200)throw Error('سوابق اصلاحات فایل نامعتبر هستند.');return {id:c.id,date:c.date,summary:c.summary,...(c.before&&typeof c.before==='object'?{before:c.before}:{}),...(c.after&&typeof c.after==='object'?{after:c.after}:{})};});}
   return {id:o.id,type:o.type,title:o.title,party:o.party,mode:o.mode,principal:o.principal,rate:o.rate,createdAt:o.createdAt,installments,payments,changes,...(typeof o.providerId==='string'&&providerById(o.providerId)?{providerId:o.providerId}:{}),...(o.type==='loan'&&['interest','qard'].includes(o.loanKind)?{loanKind:o.loanKind}:{})};
  });
  return obligations;
-}
-function validateCashLedger(parsed){
- const source=parsed&&typeof parsed==='object'?parsed:{};
- const validId=v=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,110}$/.test(v);
- const safeAmount=v=>Number.isSafeInteger(v)&&v>0&&v<=1e12;
- const safeBalance=v=>Number.isSafeInteger(v)&&v>=0&&v<=1e12;
- const rawSettings=source.cashSettings===undefined?{balance:0,configured:false,balanceDate:todayISO}:source.cashSettings;
- const legacyDate=rawSettings&&rawSettings.balanceDate!==undefined?rawSettings.balanceDate:todayISO;
- if(!rawSettings||typeof rawSettings!=='object'||!safeBalance(rawSettings.balance)||(rawSettings.configured!==undefined&&typeof rawSettings.configured!=='boolean')||!validISO(legacyDate)||legacyDate>todayISO)throw Error('موجودی یا تاریخ مبنای نقدی معتبر نیست.');
- const legacySettings={balance:rawSettings.balance,configured:rawSettings.balance>0||rawSettings.configured===true,balanceDate:legacyDate};
- let accounts;
- if(source.cashAccounts===undefined){
-  accounts=[{id:'cash-main',name:'حساب اصلی',type:'bank',balance:legacySettings.balance,configured:legacySettings.configured,balanceDate:legacySettings.balanceDate,archived:false}];
- }else{
-  if(!Array.isArray(source.cashAccounts)||source.cashAccounts.length<1||source.cashAccounts.length>50)throw Error('فهرست حساب‌ها معتبر نیست.');
-  const accountIds=new Set();
-  accounts=source.cashAccounts.map(a=>{
-   if(!a||!validId(a.id)||accountIds.has(a.id)||typeof a.name!=='string'||a.name.trim().length<2||a.name.trim().length>50||!['bank','cash','wallet','other'].includes(a.type)||!safeBalance(a.balance)||(a.configured!==undefined&&typeof a.configured!=='boolean')||(a.archived!==undefined&&typeof a.archived!=='boolean'))throw Error('مشخصات یکی از حساب‌ها معتبر نیست.');
-   const balanceDate=a.balanceDate||todayISO;
-   if(!validISO(balanceDate)||balanceDate>todayISO)throw Error('تاریخ موجودی یکی از حساب‌ها معتبر نیست.');
-   accountIds.add(a.id);
-   return {id:a.id,name:a.name.trim(),type:a.type,balance:a.balance,configured:a.balance>0||a.configured===true,balanceDate,archived:a.archived===true};
-  });
-  if(!accountIds.has('cash-main'))throw Error('حساب اصلی برای سازگاری اطلاعات قبلی باید باقی بماند.');
-  const main=accounts.find(a=>a.id==='cash-main');
-  if(main.archived)throw Error('حساب اصلی قابل بایگانی نیست.');
-  if(!accounts.some(a=>!a.archived))throw Error('حداقل یک حساب فعال باید وجود داشته باشد.');
- }
- const accountIds=new Set(accounts.map(a=>a.id));
- // Default categories are immutable and always present. Custom categories are
- // validated before transactions are mapped to them.
- const categories=defaultCashCategories();
- const defaultById=new Map(categories.map(c=>[c.id,c]));
- const categoryIds=new Set(categories.map(c=>c.id));
- const categoryNames=new Set(categories.map(c=>`${c.kind}|${categoryNameKey(c.name)}`));
- const rawCategories=source.cashCategories;
- const rawCategoryIds=new Set();
- if(rawCategories!==undefined){
-  if(!Array.isArray(rawCategories)||rawCategories.length>200)throw Error('فهرست دسته‌بندی‌ها معتبر نیست.');
-  for(const c of rawCategories){
-   if(!c||typeof c!=='object'||!validId(c.id)||rawCategoryIds.has(c.id)||typeof c.name!=='string'||c.name.trim().length<2||c.name.trim().length>50||!['income','expense'].includes(c.kind)||(c.isDefault!==undefined&&typeof c.isDefault!=='boolean'))throw Error('مشخصات یکی از دسته‌بندی‌ها معتبر نیست.');
-   rawCategoryIds.add(c.id);
-   const name=c.name.trim(),base=defaultById.get(c.id);
-   if(base){
-    if(base.kind!==c.kind||base.name!==name||c.isDefault===false)throw Error('دسته‌بندی پیش‌فرض قابل تغییر نیست.');
-    continue;
-   }
-   if(categoryIds.has(c.id)||c.isDefault===true||(c.isDefault!==undefined&&c.isDefault!==false))throw Error('شناسه یکی از دسته‌بندی‌ها تکراری یا نامعتبر است.');
-   const nameKey=`${c.kind}|${categoryNameKey(name)}`;
-   if(categoryNames.has(nameKey))throw Error('نام دسته‌بندی در یک گروه تکراری است.');
-   if(categories.length>=200)throw Error('تعداد دسته‌بندی‌ها بیش از حد مجاز است.');
-   categoryIds.add(c.id);categoryNames.add(nameKey);categories.push({id:c.id,name,kind:c.kind,isDefault:false});
-  }
- }
- const resolveCategory=(kind,name,providedId)=>{
-  const cleanName=String(name||'').trim()|| (kind==='income'?'سایر درآمدها':'سایر هزینه‌ها');
-  if(cleanName.length>50)throw Error('نام دسته‌بندی یکی از تراکنش‌ها بیش از حد مجاز است.');
-  if(providedId!==undefined&&providedId!==null&&providedId!==''){
-   if(!validId(providedId))throw Error('شناسه دسته‌بندی یکی از تراکنش‌ها معتبر نیست.');
-   const byId=categories.find(c=>c.id===providedId);
-   if(byId){if(byId.kind!==kind)throw Error('نوع دسته‌بندی با نوع تراکنش سازگار نیست.');return byId;}
-  }
-  const byName=categories.find(c=>c.kind===kind&&categoryNameKey(c.name)===categoryNameKey(cleanName));
-  if(byName)return byName;
-  const newId=providedId||legacyCashCategoryId(kind,cleanName);
-  const collision=categories.find(c=>c.id===newId);
-  if(collision){if(collision.kind!==kind||categoryNameKey(collision.name)!==categoryNameKey(cleanName))throw Error('شناسه دسته‌بندی با اطلاعات دیگری تداخل دارد.');return collision;}
-  if(categories.length>=200)throw Error('تعداد دسته‌بندی‌ها بیش از حد مجاز است.');
-  const created={id:newId,name:cleanName,kind,isDefault:false};categories.push(created);categoryIds.add(newId);categoryNames.add(`${kind}|${categoryNameKey(cleanName)}`);return created;
- };
- const raw=source.cashEntries===undefined?[]:source.cashEntries;
- if(!Array.isArray(raw)||raw.length>1000)throw Error('تعداد درآمدها و هزینه‌ها بیش از حد مجاز است.');
- const ids=new Set();
- const entries=raw.map(e=>{
-  const accountId=typeof e?.accountId==='string'?e.accountId:'cash-main';
-  if(!e||!validId(e.id)||ids.has(e.id)||!['income','expense'].includes(e.kind)||typeof e.title!=='string'||e.title.trim().length<2||e.title.length>80||!safeAmount(e.amount)||!validISO(e.date)||!['once','monthly'].includes(e.recurrence)||typeof e.category!=='string'||e.category.length>50||typeof e.note!=='string'||e.note.length>250||!accountIds.has(accountId))throw Error('یکی از درآمدها یا هزینه‌های ثبت‌شده معتبر نیست.');
-  ids.add(e.id);
-  const category=resolveCategory(e.kind,e.category,e.categoryId);
-  return {id:e.id,kind:e.kind,title:e.title.trim(),amount:e.amount,date:e.date,recurrence:e.recurrence,categoryId:category.id,category:category.name,note:e.note,accountId};
- });
- if(Array.isArray(source.obligations))for(const o of source.obligations)for(const payment of (o?.payments||[])){
-  const accountId=payment?.accountId||'cash-main';
-  if(!validId(accountId)||!accountIds.has(accountId))throw Error('حساب یکی از پرداخت‌های ثبت‌شده پیدا نشد.');
- }
- const rawTransfers=source.cashTransfers===undefined?[]:source.cashTransfers;
- if(!Array.isArray(rawTransfers)||rawTransfers.length>5000)throw Error('تعداد سوابق انتقال وجه بیش از حد مجاز است.');
- const transferIds=new Set(ids),accountMap=new Map(accounts.map(a=>[a.id,a]));
- const transfers=rawTransfers.map(t=>{
-  const reversedAt=t?.reversedAt,reverseReason=t?.reverseReason;
-  if(!t||!validId(t.id)||transferIds.has(t.id)||!validId(t.fromAccountId)||!validId(t.toAccountId)||t.fromAccountId===t.toAccountId||!accountIds.has(t.fromAccountId)||!accountIds.has(t.toAccountId)||!safeAmount(t.amount)||!validISO(t.date)||t.date>todayISO||typeof (t.note??'')!=='string'||(t.note??'').length>250)throw Error('یکی از انتقال‌های ثبت‌شده معتبر نیست.');
-  const from=accountMap.get(t.fromAccountId),to=accountMap.get(t.toAccountId);
-  if(!from.configured||!to.configured)throw Error('حساب مبدأ یا مقصد یکی از انتقال‌ها موجودی مبنا ندارد.');
-  if(!reversedAt&&(from.archived||to.archived))throw Error('انتقال فعال به حساب بایگانی‌شده متصل است.');
-  if(reversedAt!==undefined&&(!validISO(reversedAt)||reversedAt<t.date||reversedAt>todayISO||typeof reverseReason!=='string'||!reverseReason.trim()||reverseReason.length>200))throw Error('اطلاعات ابطال یکی از انتقال‌ها معتبر نیست.');
-  transferIds.add(t.id);
-  return {id:t.id,fromAccountId:t.fromAccountId,toAccountId:t.toAccountId,amount:t.amount,date:t.date,note:t.note||'',...(reversedAt?{reversedAt,reverseReason:reverseReason.trim()}:{})};
- });
- const main=accounts.find(a=>a.id==='cash-main');
- return {entries,transfers,categories,settings:{balance:main.balance,configured:main.configured,balanceDate:main.balanceDate},accounts};
 }
 /* Phase 3.0: account-aware snapshot synchronization, optimistic locking, safe opt-in migration. */
 const CLOUD_CONFIG=window.GHESTYAR_SUPABASE||{};
@@ -1037,7 +648,7 @@ let cloudCacheFingerprint=null; // Last cache this tab read or wrote; guards aga
 function cloudCacheKey(){return 'ghestyar_cloud_cache_'+cloud.user.id;}
 function cloudStatusText(){return ({local:'ذخیره روی همین دستگاه',disabled:'استفاده روی دستگاه‌های دیگر فعلاً فعال نیست',loading:'در حال آماده‌سازی حساب',choose:'حساب آماده است',ready:'اطلاعات به‌روز است',pending:'در حال ذخیره تغییرات',error:'اتصال برقرار نشد',conflict:'نیاز به بررسی اطلاعات'})[cloud.phase]||'حساب من';}
 function cloudConfigReady(){return /^https:\/\/[\w-]+\.supabase\.co\/?$/.test(CLOUD_CONFIG.url||'')&&!String(CLOUD_CONFIG.url).includes('YOUR-')&&typeof CLOUD_CONFIG.publishableKey==='string'&&!CLOUD_CONFIG.publishableKey.includes('YOUR_')&&CLOUD_CONFIG.publishableKey.length>24;}
-function cloudSnapshot(){return {version:1,obligations:data,cashEntries,cashTransfers,cashCategories,cashSettings,cashAccounts};}
+function cloudSnapshot(){return {version:1,obligations:data};}
 function readCloudCache(){try{const raw=localStorage.getItem(cloudCacheKey());cloudCacheFingerprint=raw;return raw?JSON.parse(raw):null;}catch(e){return null;}}
 function cloudCacheChanged(){
  if(!cloud.user)return false;
@@ -1051,10 +662,10 @@ function showCacheConflict(){
  cloud.accountOpen=true;toast('اطلاعات در دستگاه دیگری تغییر کرده است؛ اطلاعات قبلی جایگزین نشد.','error');render();
 }
 function persistCloudCache(dirty=false){try{
- const raw=JSON.stringify({baseRevision:cloud.revision,dirty,obligations:data,cashEntries,cashTransfers,cashCategories,cashSettings,cashAccounts});
+ const raw=JSON.stringify({baseRevision:cloud.revision,dirty,obligations:data});
  localStorage.setItem(cloudCacheKey(),raw);cloudCacheFingerprint=raw;return true;
  }catch(e){toast('ذخیره نسخه بازیابی این دستگاه ممکن نشد.','error');return false;}}
-function hasUnfinishedEntry(){return Boolean(state.payment||state.edit||state.settleTarget||state.deleteTarget||state.cashEntryModal||state.cashAccountModal||state.cashTransferModal||state.cashCategoryModal||state.cashCategoryDeleteModal||(state.page==='add'&&state.draft));}
+function hasUnfinishedEntry(){return Boolean(state.payment||state.edit||state.settleTarget||state.deleteTarget||(state.page==='add'&&state.draft));}
 function setCloudPhase(phase,msg=''){cloud.phase=phase;cloud.error=msg;render();}
 function localReload(){data=loadLocalData();}
 async function cloudActivate(user){
@@ -1071,25 +682,25 @@ async function cloudActivate(user){
    // Recover unsent first-write data if the first upload failed, rather than asking to start over.
    if(saved?.dirty){
     try{
-     const pending=validateBackup(saved),ledger=validateCashLedger(saved);
-     data=pending;cashEntries=ledger.entries;cashTransfers=ledger.transfers;cashSettings=ledger.settings;cashAccounts=ledger.accounts;cashCategories=ledger.categories;cloud.dirty=true;
+     const pending=validateBackup(saved);
+     data=pending;cloud.dirty=true;
      if(saved.baseRevision===0){cloud.phase='pending';render();queueMicrotask(pushCloud);return;}
      cloud.phase='conflict';cloud.accountOpen=true;render();return;
     }catch(e){cloud.phase='conflict';cloud.accountOpen=true;render();return;}
    }
    // A new cloud account begins blank. Guest records remain separately in KEY for opt-in import.
-   data=[];cashEntries=[];cashTransfers=[];cashCategories=defaultCashCategories();cashSettings={balance:0,configured:false,balanceDate:todayISO};cashAccounts=defaultCashAccounts(cashSettings);setCloudPhase('choose');cloud.accountOpen=true;render();return;
+   data=[];setCloudPhase('choose');cloud.accountOpen=true;render();return;
   }
   if(!Number.isSafeInteger(row.revision)||row.revision<1)throw Error('شماره نسخه پرونده حسابی معتبر نیست.');
-  const loaded=validateBackup(row.payload),loadedLedger=validateCashLedger(row.payload);cloud.revision=row.revision;
+  const loaded=validateBackup(row.payload);cloud.revision=row.revision;
   if(saved?.dirty){
-    try{const pending=validateBackup(saved),ledger=validateCashLedger(saved);
-      data=pending;cashEntries=ledger.entries;cashTransfers=ledger.transfers;cashSettings=ledger.settings;cashAccounts=ledger.accounts;cashCategories=ledger.categories;cloud.dirty=true;
+    try{const pending=validateBackup(saved);
+      data=pending;cloud.dirty=true;
       if(saved.baseRevision===row.revision){cloud.phase='pending';render();queueMicrotask(pushCloud);return;}
       cloud.phase='conflict';cloud.accountOpen=true;render();return;
     }catch(e){cloud.phase='conflict';cloud.accountOpen=true;render();return;}
   }
-  data=loaded;cashEntries=loadedLedger.entries;cashTransfers=loadedLedger.transfers;cashSettings=loadedLedger.settings;cashAccounts=loadedLedger.accounts;cashCategories=loadedLedger.categories;cloud.dirty=false;persistCloudCache(false);setCloudPhase('ready');
+  data=loaded;cloud.dirty=false;persistCloudCache(false);setCloudPhase('ready');
   pushState.loaded=false;pushState.active=false;queueMicrotask(refreshBackgroundPushState);
  }catch(e){if(cloud.user?.id!==user.id)return;cloud.accountOpen=true;setCloudPhase('error','بارگذاری پرونده حسابی ناموفق بود: '+e.message);}
 }
@@ -1122,24 +733,24 @@ async function cloudCheckUpdates(){
  try{const uid=cloud.user.id;const {data:row,error}=await cloud.client.from('ghestyar_wallets').select('revision,payload').eq('user_id',uid).maybeSingle();
   if(error)throw error;if(!row||cloud.user?.id!==uid||cloud.dirty||hasUnfinishedEntry())return;
   if(cloudCacheChanged()){showCacheConflict();return;}
-  if(row.revision>cloud.revision){const next=validateBackup(row.payload),ledger=validateCashLedger(row.payload);data=next;cashEntries=ledger.entries;cashTransfers=ledger.transfers;cashSettings=ledger.settings;cashAccounts=ledger.accounts;cashCategories=ledger.categories;cloud.revision=row.revision;persistCloudCache(false);state.edit=null;state.payment=null;render();toast('آخرین تغییرات دستگاه دیگر دریافت شد.');}
+  if(row.revision>cloud.revision){const next=validateBackup(row.payload);data=next;cloud.revision=row.revision;persistCloudCache(false);state.edit=null;state.payment=null;render();toast('آخرین تغییرات دستگاه دیگر دریافت شد.');}
  }catch(e){console.warn('Cloud refresh skipped:',e.message);}
 }
 async function cloudChoose(importLocal){
  if(!cloud.user||cloud.phase!=='choose')return;
- let chosen=[],ledger={entries:[],transfers:[],categories:defaultCashCategories(),settings:{balance:0,configured:false,balanceDate:todayISO},accounts:defaultCashAccounts({balance:0,configured:false,balanceDate:todayISO})};
- if(importLocal){try{const raw=localStorage.getItem(KEY);if(!raw)throw Error('اطلاعات محلی پیدا نشد.');const parsed=JSON.parse(raw);chosen=validateBackup(parsed);ledger=validateCashLedger(parsed);}catch(e){toast('انتقال اطلاعات این دستگاه انجام نشد. دوباره تلاش کن.','error');return;}
- if(!confirm(`آیا ${chosen.length} تعهد، ${ledger.entries.length} درآمد و هزینه و ${ledger.transfers.length} انتقال و ${ledger.categories.length} دسته‌بندی از این دستگاه به حساب تو منتقل شود؟ اگر اطلاعات این دستگاه را فقط برای آشنایی با برنامه وارد کرده‌ای، گزینه «شروع از ابتدا» را انتخاب کن.`))return;}
- data=chosen;cashEntries=ledger.entries;cashTransfers=ledger.transfers;cashSettings=ledger.settings;cashAccounts=ledger.accounts;cashCategories=ledger.categories;cloud.dirty=true;cloud.accountOpen=false;persistCloudCache(true);cloud.phase='pending';render();pushCloud();
+ let chosen=[];
+ if(importLocal){try{const raw=localStorage.getItem(KEY);if(!raw)throw Error('اطلاعات محلی پیدا نشد.');const parsed=JSON.parse(raw);chosen=validateBackup(parsed);}catch(e){toast('انتقال اطلاعات این دستگاه انجام نشد. دوباره تلاش کن.','error');return;}
+ if(!confirm(`آیا ${chosen.length} تعهد از این دستگاه به حساب تو منتقل شود؟ اگر اطلاعات این دستگاه را فقط برای آشنایی با برنامه وارد کرده‌ای، گزینه «شروع از ابتدا» را انتخاب کن.`))return;}
+ data=chosen;cloud.dirty=true;cloud.accountOpen=false;persistCloudCache(true);cloud.phase='pending';render();pushCloud();
 }
 async function cloudReloadServer(){
  if(!cloud.user||!['conflict','error'].includes(cloud.phase))return;
  if(!confirm('تغییرات ذخیره‌نشده این دستگاه با آخرین اطلاعات حسابت جایگزین می‌شوند. ابتدا از داده‌های فعلی فایل پشتیبان گرفته‌ای؟'))return;
  const uid=cloud.user.id;
  try{const {data:row,error}=await cloud.client.from('ghestyar_wallets').select('revision,payload').eq('user_id',uid).maybeSingle();if(error)throw error;
- if(!row)throw Error('پرونده حسابی پیدا نشد.');const next=validateBackup(row.payload),ledger=validateCashLedger(row.payload);
+ if(!row)throw Error('پرونده حسابی پیدا نشد.');const next=validateBackup(row.payload);
  if(!safetyCheckpoint('پیش از دریافت نسخه سامانه'))return;
- data=next;cashEntries=ledger.entries;cashTransfers=ledger.transfers;cashSettings=ledger.settings;cashAccounts=ledger.accounts;cashCategories=ledger.categories;cloud.revision=row.revision;cloud.dirty=false;persistCloudCache(false);cloud.accountOpen=false;cloud.phase='ready';state.draft=null;state.edit=null;state.payment=null;render();toast('اطلاعات حساب به‌روز شد.');
+ data=next;cloud.revision=row.revision;cloud.dirty=false;persistCloudCache(false);cloud.accountOpen=false;cloud.phase='ready';state.draft=null;state.edit=null;state.payment=null;render();toast('اطلاعات حساب به‌روز شد.');
  }catch(e){toast('دریافت اطلاعات انجام نشد. دوباره تلاش کن.','error');}
 }
 async function cloudAuthAction(action){
@@ -1244,7 +855,7 @@ function settingsPage(){
   <div class="personal-setting-shortcuts">
    <button data-action="account-open" class="personal-setting-row">${icon('user-circle')}<span><strong>حساب من</strong><small>${cloud.user?'دسترسی به اطلاعات در دستگاه‌های دیگر':'برای همراه داشتن اطلاعاتت در دستگاه‌های دیگر'}</small></span>${icon('chevron-left')}</button>
    <button data-nav="reminders" class="personal-setting-row">${icon('bell')}<span><strong>یادآوری اقساط</strong><small>تنظیم زمان و اعلان یادآوری‌ها</small></span>${icon('chevron-left')}</button>
-   <button data-nav="reports" class="personal-setting-row">${icon('chart')}<span><strong>گزارش‌های مالی</strong><small>مرور پرداخت‌ها و وضعیت ماه‌های آینده</small></span>${icon('chevron-left')}</button>
+   <button data-nav="reports" class="personal-setting-row">${icon('chart')}<span><strong>گزارش‌ها</strong><small>مرور پرداخت‌ها و وضعیت ماه‌های آینده</small></span>${icon('chevron-left')}</button>
    <div class="personal-setting-row personal-setting-theme">${icon('sun')}<span><strong>ظاهر برنامه</strong><small>انتخاب حالت روشن یا تیره</small></span>${themeButton()}</div>
    <button data-action="export" class="personal-setting-row">${icon('download')}<span><strong>ذخیره نسخه پشتیبان</strong><small>یک نسخه از اطلاعاتت روی گوشی ذخیره کن</small></span>${icon('chevron-left')}</button>
    <button data-action="import-pick" class="personal-setting-row">${icon('refresh')}<span><strong>بازیابی نسخه پشتیبان</strong><small>بازگرداندن اطلاعات از فایل قبلی</small></span>${icon('chevron-left')}</button>
@@ -1252,7 +863,7 @@ function settingsPage(){
    ${recoverable.map(({cp,index})=>`<button class="personal-setting-row" data-action="restore-deleted" data-index="${index}" data-ob="${escapeHTML(cp.deletedObId)}">${icon('refresh')}<span><strong>بازیابی «${escapeHTML(cp.obligations.find(o=>o.id===cp.deletedObId)?.title||'تعهد حذف‌شده')}»</strong><small>بازگرداندن تعهد و سوابق پرداخت آن</small></span>${icon('chevron-left')}</button>`).join('')}
    ${/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)?`<button data-gh-install-open class="personal-setting-row">${icon('download')}<span><strong>افزودن قسط‌یار به گوشی</strong><small>بازکردن سریع از صفحه اصلی</small></span>${icon('chevron-left')}</button>`:''}
   </div>
-  <details class="personal-advanced personal-danger-zone"><summary>${icon('shield')} حذف اطلاعات برنامه ${icon('chevron-left')}</summary><div class="panel settings-box"><p>با این کار، تعهدات، اقساط، درآمدها، هزینه‌ها و دسته‌بندی‌های شخصی ثبت‌شده پاک می‌شوند. اگر ممکن است بعداً به آن‌ها نیاز داشته باشی، ابتدا نسخه پشتیبان بگیر.</p><button class="btn danger" data-action="erase-all">${icon('trash')} پاک‌کردن همه اطلاعات</button></div></details>
+  <details class="personal-advanced personal-danger-zone"><summary>${icon('shield')} حذف اطلاعات برنامه ${icon('chevron-left')}</summary><div class="panel settings-box"><p>با این کار، تعهدات و اقساط ثبت‌شده پاک می‌شوند. اگر ممکن است بعداً به آن‌ها نیاز داشته باشی، ابتدا نسخه پشتیبان بگیر.</p><button class="btn danger" data-action="erase-all">${icon('trash')} پاک‌کردن همه اطلاعات</button></div></details>
  </section>`;
 }
 function editModal(){if(!state.edit)return '';const e=state.edit,o=data.find(x=>x.id===e.ob);if(!o)return '';let body='';if(e.kind==='ob'){body=`<div class="field"><label for="edit-title">عنوان تعهد</label><input id="edit-title" maxlength="100" value="${escapeHTML(o.title)}"/></div><div class="field"><label for="edit-party">نام بانک، فروشنده یا طرف حساب</label><input id="edit-party" maxlength="100" value="${escapeHTML(o.party)}"/></div>${o.type!=='other'?`<div class="field"><label for="edit-provider">انتخاب سریع ارائه‌دهنده</label><div class="provider-line">${providerMark(o.providerId)}<select id="edit-provider">${providerOptions(o.type,o.providerId)}</select></div></div>`:''}<p class="muted small">مشخصات قابل تغییرند؛ اقساط و پرداخت‌ها حفظ می‌شوند.</p>`;}else{const i=o.installments.find(x=>x.id===e.inst);if(!i)return '';body=`<p class="muted">قسط ${fnum(i.number)} از ${escapeHTML(o.title)}</p><div class="field"><label for="edit-amount">مبلغ قسط (تومان)</label><input id="edit-amount" inputmode="numeric" value="${escapeHTML(e.amount??groupedInput(i.amount))}" data-money-input="true" inputmode="numeric"/></div><div class="field"><label for="edit-due">سررسید شمسی</label>${dateFieldButton('edit-due',e.due??jText(i.due,true),'edit')}</div><p class="muted small">مبلغ جدید نباید از پرداخت‌های ثبت‌شده این قسط کمتر باشد. قسط کاملاً تسویه‌شده قابل ویرایش نیست.</p>`;}
@@ -1322,11 +933,11 @@ function safetyCheckpoints(){
  }catch(_e){return [];}
 }
 function safetyCheckpoint(label,metadata={}){
- if(!data.length&&!cashEntries.length&&!cashTransfers.length&&!cashAccounts.some(a=>a.configured)&&!cashCategories.some(c=>!c.isDefault))return true;
+ if(!data.length)return true;
  try{
-  const verified=validateBackup({version:1,obligations:data}),ledger=validateCashLedger({cashEntries,cashTransfers,cashCategories,cashSettings,cashAccounts,obligations:verified});
+  const verified=validateBackup({version:1,obligations:data});
   const existing=safetyCheckpoints();
-  const cp={createdAt:new Date().toISOString(),label,obligations:verified,cashEntries:ledger.entries,cashTransfers:ledger.transfers,cashSettings:ledger.settings,cashAccounts:ledger.accounts,cashCategories:ledger.categories,...metadata};
+  const cp={createdAt:new Date().toISOString(),label,obligations:verified,...metadata};
   let serialized=JSON.stringify([...existing,cp].slice(-2));
   try{localStorage.setItem(safetyCheckpointKey(),serialized);}catch(_quota){serialized=JSON.stringify([cp]);localStorage.setItem(safetyCheckpointKey(),serialized);}
   if(localStorage.getItem(safetyCheckpointKey())!==serialized)throw Error('ذخیره قابل تأیید نیست');
@@ -1337,9 +948,9 @@ function safetyCheckpoint(label,metadata={}){
   return false;
  }
 }
-function downloadBackupContents(obligations,filename,entries=cashEntries,settings=cashSettings,accounts=cashAccounts,transfers=cashTransfers,categories=cashCategories){
- const verified=validateBackup({version:1,obligations}),ledger=validateCashLedger({cashEntries:entries,cashTransfers:transfers,cashCategories:categories,cashSettings:settings,cashAccounts:accounts,obligations:verified});
- const content={app:'ghestyar',version:1,exportedAt:new Date().toISOString(),obligations:verified,cashEntries:ledger.entries,cashTransfers:ledger.transfers,cashCategories:ledger.categories,cashSettings:ledger.settings,cashAccounts:ledger.accounts};
+function downloadBackupContents(obligations,filename){
+ const verified=validateBackup({version:1,obligations});
+ const content={app:'ghestyar',version:1,exportedAt:new Date().toISOString(),obligations:verified};
  const blob=new Blob([JSON.stringify(content,null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
@@ -1350,22 +961,22 @@ function downloadEmergencyCheckpoint(index=-1){
  const latest=index>=0?all[index]:all.at(-1);
  if(!latest){toast('هنوز نسخه پشتیبانی وجود ندارد؛ ابتدا از تنظیمات یک نسخه پشتیبان ذخیره کن.');return;}
  try{
-  downloadBackupContents(latest.obligations,'ghestyar-backup-'+latest.createdAt.replace(/[:.]/g,'-')+'.ghestyar',latest.cashEntries||[],latest.cashSettings||{balance:0,configured:false,balanceDate:todayISO},latest.cashAccounts||defaultCashAccounts(latest.cashSettings||{balance:0,configured:false,balanceDate:todayISO}),latest.cashTransfers||[],latest.cashCategories||defaultCashCategories());
+  downloadBackupContents(latest.obligations,'ghestyar-backup-'+latest.createdAt.replace(/[:.]/g,'-')+'.ghestyar');
   toast('نسخه پشتیبان آماده شد؛ فایل را در جای امنی نگهداری کن.');
  }catch(e){toast('دریافت نسخه پشتیبان انجام نشد. دوباره تلاش کن.','error');}
 }
 function healthSummary(){
  try{
-  const verified=validateBackup({version:1,obligations:data}),ledger=validateCashLedger({cashEntries,cashTransfers,cashCategories,cashSettings,cashAccounts,obligations:verified});
+  const verified=validateBackup({version:1,obligations:data});
   const installments=verified.reduce((s,o)=>s+o.installments.length,0);
   const payments=verified.reduce((s,o)=>s+o.payments.filter(p=>!p.reversedAt).length,0);
-  return {ok:true,obligations:verified.length,installments,payments,income:ledger.entries.filter(x=>x.kind==='income').length,expense:ledger.entries.filter(x=>x.kind==='expense').length,transfers:ledger.transfers.length,categories:ledger.categories.length};
+  return {ok:true,obligations:verified.length,installments,payments};
  }catch(e){return {ok:false,error:String(e.message||e)};}
 }
 function checkFinanceHealth(){
  const result=healthSummary();
  if(!result.ok){toast('هشدار: '+result.error,'error');return;}
- toast(`بررسی ساختاری موفق: ${result.obligations} تعهد، ${result.installments} قسط، ${result.payments} پرداخت، ${result.income} درآمد، ${result.expense} هزینه و ${result.transfers} انتقال و ${result.categories} دسته‌بندی معتبر.`);
+ toast(`بررسی ساختاری موفق: ${result.obligations} تعهد، ${result.installments} قسط و ${result.payments} پرداخت معتبر.`);
 }
 /* 4.2 — Review backups before destructive restore; never apply during uncertain cloud state. */
 function restoreReady(){
@@ -1376,22 +987,21 @@ function restoreReady(){
  if(['loading','choose','conflict'].includes(cloud.phase))return 'وضعیت حساب هنوز برای بازیابی آماده نیست.';
  return '';
 }
-function restoreStats(items,entries=[],settings={balance:0,configured:false,balanceDate:todayISO},accounts=defaultCashAccounts(settings),transfers=[],categories=cashCategories){
+function restoreStats(items){
  return {obligations:items.length,
   installments:items.reduce((n,o)=>n+o.installments.length,0),
   payments:items.reduce((n,o)=>n+o.payments.filter(p=>!p.reversedAt).length,0),
-  income:entries.filter(x=>x.kind==='income').length,expense:entries.filter(x=>x.kind==='expense').length,transfers:transfers.length,categories:categories.length,accounts:accounts.filter(a=>!a.archived).length,balance:accounts.filter(a=>!a.archived&&a.configured).reduce((n,a)=>n+a.balance,0),
   amount:items.reduce((n,o)=>n+o.installments.reduce((m,i)=>m+BigInt(i.amount),0n),0n)};
 }
 function restorePreviewModal(){
  const c=state.restoreCandidate;if(!c)return '';
- const old=restoreStats(data,cashEntries,cashSettings,cashAccounts,cashTransfers,cashCategories),next=restoreStats(c.items,c.cashEntries,c.cashSettings,c.cashAccounts,c.cashTransfers,c.cashCategories);
- const statHTML=(stats)=>`<div class="restore-stats"><div><strong>${fmt(stats.obligations)}</strong><span>تعهد</span></div><div><strong>${fmt(stats.installments)}</strong><span>قسط</span></div><div><strong>${fmt(stats.payments)}</strong><span>پرداخت ثبت‌شده</span></div></div><p class="restore-money">جمع مبلغ اقساط: <strong>${stats.amount.toLocaleString('fa-IR')} تومان</strong></p><p class="restore-money">درآمد و هزینه: <strong>${fnum(stats.income)} درآمد · ${fnum(stats.expense)} هزینه</strong></p><p class="restore-money">انتقال‌های بین حسابی: <strong>${fnum(stats.transfers)}</strong></p><p class="restore-money">دسته‌بندی‌ها: <strong>${fnum(stats.categories)}</strong></p><p class="restore-money">حساب‌های فعال: <strong>${fnum(stats.accounts)}</strong></p><p class="restore-money">مجموع موجودی ثبت‌شده: <strong>${fmt(stats.balance)} تومان</strong></p>`;
+ const old=restoreStats(data),next=restoreStats(c.items);
+ const statHTML=(stats)=>`<div class="restore-stats"><div><strong>${fmt(stats.obligations)}</strong><span>تعهد</span></div><div><strong>${fmt(stats.installments)}</strong><span>قسط</span></div><div><strong>${fmt(stats.payments)}</strong><span>پرداخت ثبت‌شده</span></div></div><p class="restore-money">جمع مبلغ اقساط: <strong>${stats.amount.toLocaleString('fa-IR')} تومان</strong></p>`;
  const blocked=restoreReady();
  return `<div class="modal-backdrop restore-backdrop" data-action="restore-cancel"><section class="modal restore-dialog" role="dialog" aria-modal="true" aria-labelledby="restore-title"><div class="modal-head"><h2 id="restore-title">بررسی فایل پیش از بازیابی</h2><button type="button" class="close-btn" data-action="restore-cancel" aria-label="انصراف">${icon('close')}</button></div>
  <p class="muted small restore-filename">${icon('download')} ${escapeHTML(c.filename)}</p>
  <div class="restore-compare"><div class="restore-compare-box"><span>اطلاعات فعلی</span>${statHTML(old)}</div><div class="restore-compare-box restore-next"><span>فایل انتخاب‌شده</span>${statHTML(next)}</div></div>
- ${blocked?`<div class="soft-alert" role="alert">${icon('shield')} ${escapeHTML(blocked)}</div>`:`<div class="warn" role="alert">${icon('shield')} با تأیید، تعهدات، پرداخت‌ها، درآمدها، هزینه‌ها، انتقال‌ها، دسته‌بندی‌ها و موجودی فعلی <strong>جایگزین</strong> می‌شوند؛ اطلاعات فایل با اطلاعات فعلی ترکیب نمی‌شود. یک نسخه محافظتی از اطلاعات فعلی روی همین دستگاه نگهداری می‌شود.</div>`}
+ ${blocked?`<div class="soft-alert" role="alert">${icon('shield')} ${escapeHTML(blocked)}</div>`:`<div class="warn" role="alert">${icon('shield')} با تأیید، تعهدات و پرداخت‌های فعلی <strong>جایگزین</strong> می‌شوند؛ اطلاعات فایل با اطلاعات فعلی ترکیب نمی‌شود. یک نسخه محافظتی از اطلاعات فعلی روی همین دستگاه نگهداری می‌شود.</div>`}
  <div class="field"><label for="restore-phrase">برای تأیید، واژه «بازیابی» را وارد کن</label><input id="restore-phrase" type="text" autocomplete="off" spellcheck="false" dir="rtl" placeholder="بازیابی" ${blocked?'disabled':''}/></div>
  <label class="restore-ack"><input type="checkbox" id="restore-ack" ${blocked?'disabled':''}/> <span>می‌دانم داده‌های فعلی جایگزین می‌شوند و از آن‌ها پشتیبان گرفته‌ام.</span></label>
  <div class="restore-actions"><button class="btn" type="button" data-action="restore-cancel">انصراف</button><button class="btn danger" type="button" data-action="restore-apply" ${blocked?'disabled':''}>جایگزینی نهایی اطلاعات</button></div></section></div>`;
@@ -1403,11 +1013,11 @@ async function importBackup(file){
  try{
   const content=await file.text();
   const parsed=JSON.parse(content);
-  const loaded=validateBackup(parsed),ledger=validateCashLedger(parsed);
+  const loaded=validateBackup(parsed);
   // Recheck: file reading can take time, during which account state can change.
   const blockedAgain=restoreReady();if(blockedAgain){toast(blockedAgain,'error');return;}
-  state.restoreCandidate={items:loaded,cashEntries:ledger.entries,cashTransfers:ledger.transfers,cashCategories:ledger.categories,cashSettings:ledger.settings,cashAccounts:ledger.accounts,filename:file.name||'backup.json',accountId:cloud.user?.id||null,
-    revision:cloud.revision,cacheFingerprint:cloudCacheFingerprint,beforeJSON:JSON.stringify({data,cashEntries,cashTransfers,cashCategories,cashSettings,cashAccounts})};
+  state.restoreCandidate={items:loaded,filename:file.name||'backup.json',accountId:cloud.user?.id||null,
+    revision:cloud.revision,cacheFingerprint:cloudCacheFingerprint,beforeJSON:JSON.stringify({data})};
   render();document.getElementById('restore-phrase')?.focus();
  }catch(e){toast('فایل انتخاب‌شده قابل بازیابی نیست. لطفاً نسخه پشتیبان قسط‌یار را انتخاب کن.','error');}
 }
@@ -1415,7 +1025,7 @@ function applyRestoreCandidate(){
  const c=state.restoreCandidate;if(!c)return false;
  const blocked=restoreReady();if(blocked){toast(blocked,'error');return false;}
  if((cloud.user?.id||null)!==c.accountId||cloud.revision!==c.revision||
-    cloudCacheFingerprint!==c.cacheFingerprint||JSON.stringify({data,cashEntries,cashTransfers,cashCategories,cashSettings,cashAccounts})!==c.beforeJSON){
+    cloudCacheFingerprint!==c.cacheFingerprint||JSON.stringify({data})!==c.beforeJSON){
   state.restoreCandidate=null;render();toast('داده‌ها بعد از انتخاب فایل تغییر کرده‌اند. فایل را دوباره انتخاب کن.','error');return false;
  }
  if(document.getElementById('restore-phrase')?.value.trim()!=='بازیابی'||!document.getElementById('restore-ack')?.checked){
@@ -1423,7 +1033,7 @@ function applyRestoreCandidate(){
  }
  if(!safetyCheckpoint('پیش از بازیابی فایل'))return false;
  // The file has been validated and a recoverable local snapshot was persisted.
- if(!commit(c.items,c.cashEntries,c.cashSettings,c.cashAccounts,c.cashTransfers,c.cashCategories))return false;
+ if(!commit(c.items))return false;
  state.restoreCandidate=null;state.draft=null;state.payment=null;state.edit=null;
  nav('dashboard');toast('اطلاعات بازیابی شد. وضعیت حساب را بررسی کن.');return true;
 }
@@ -1438,30 +1048,14 @@ function syncSafetyBanner(){
  const desc=cloud.phase==='conflict'?'برای جلوگیری از جایگزینی ناخواسته، ابتدا نسخه پشتیبان بگیر و سپس اطلاعات حسابت را بررسی کن.':cloud.phase==='error'?'اطلاعاتت در همین دستگاه باقی مانده است. اتصال اینترنت را بررسی کن و دوباره تلاش کن.':'تغییراتت در حال ذخیره است؛ تا پایان این کار برنامه را نبند.';
  return `<aside class="sync-safety-banner" role="status"><div><strong>${escapeHTML(title)}</strong><span>${escapeHTML(desc)}</span></div><button class="btn" data-action="account-open">مشاهده حساب</button></aside>`;
 }
-function render(){let content='';if(state.page==='dashboard')content=dashboard();else if(state.page==='obligations')content=obligations();else if(state.page==='add')content=wizard();else if(state.page==='detail')content=detail();else if(state.page==='calendar')content=calendar();else if(state.page==='reminders')content=reminderPage();else if(state.page==='reports')content=reports();else if(state.page==='settings')content=settingsPage();else if(state.page==='cashflow')content=cashflowPage();$('#app').innerHTML=sidebar()+`<main class="main">${header()}${syncSafetyBanner()}${content}</main>`+bottomNav()+payModal()+bulkPaymentModal()+editModal()+deleteObligationModal()+restorePreviewModal()+accountModal()+pickerOverlay()+providerModal()+cashEntryModal()+cashAccountModalView()+cashTransferModalView()+cashCategoryModalView()+cashCategoryDeleteView();if(cloud.phase==='ready')queueMicrotask(maybeSystemReminder);document.title=`قسط‌یار | ${{dashboard:'خانه',obligations:'تعهدات من',add:'ثبت تعهد',detail:'جزئیات اقساط',calendar:'تقویم شمسی',reminders:'یادآوری اقساط',reports:'گزارش‌های مالی',settings:'تنظیمات',cashflow:'درآمد و هزینه'}[state.page]}`;}
+function render(){let content='';if(state.page==='dashboard')content=dashboard();else if(state.page==='obligations')content=obligations();else if(state.page==='add')content=wizard();else if(state.page==='detail')content=detail();else if(state.page==='calendar')content=calendar();else if(state.page==='reminders')content=reminderPage();else if(state.page==='reports')content=reports();else if(state.page==='settings')content=settingsPage();$('#app').innerHTML=sidebar()+`<main class="main">${header()}${syncSafetyBanner()}${content}</main>`+bottomNav()+payModal()+bulkPaymentModal()+editModal()+deleteObligationModal()+restorePreviewModal()+accountModal()+pickerOverlay()+providerModal();if(cloud.phase==='ready')queueMicrotask(maybeSystemReminder);document.title=`قسط‌یار | ${{dashboard:'خانه',obligations:'تعهدات من',add:'ثبت تعهد',detail:'جزئیات اقساط',calendar:'تقویم شمسی',reminders:'یادآوری اقساط',reports:'گزارش‌ها',settings:'تنظیمات'}[state.page]}`;}
 let toastTimer;function toast(msg,type=''){document.querySelector('.toast')?.remove();const x=document.createElement('div');x.className='toast '+type;x.setAttribute('role','status');x.textContent=msg;document.body.appendChild(x);clearTimeout(toastTimer);toastTimer=setTimeout(()=>x.remove(),3900);}
-function paymentOpen(ob,inst){const o=data.find(x=>x.id===ob),i=o?.installments.find(x=>x.id===inst);if(!o||!i||left(o,i)<=0)return;state.payment={ob,inst,amount:String(left(o,i)),date:jText(todayISO,true),note:'',accountId:defaultCashAccountId()};render();}
+function paymentOpen(ob,inst){const o=data.find(x=>x.id===ob),i=o?.installments.find(x=>x.id===inst);if(!o||!i||left(o,i)<=0)return;state.payment={ob,inst,amount:String(left(o,i)),date:jText(todayISO,true),note:''};render();}
 function calendarShift(delta){const {y,m}=state.calendarMonth;const idx=y*12+m-1+delta;state.calendarMonth={y:Math.floor(idx/12),m:(idx%12+12)%12+1};const date=jISO(state.calendarMonth.y,state.calendarMonth.m,1);const match=data.flatMap(o=>o.installments).filter(i=>{const j=jalali(i.due);return j.y===state.calendarMonth.y&&j.m===state.calendarMonth.m;}).sort((a,b)=>a.due.localeCompare(b.due))[0];state.selectedDay=match?.due||date||todayISO;render();}
 function wizardNext(){const d=state.draft;if(state.wizardStep===1){if(!draftValid()){toast('عنوان، مبلغ، تعداد اقساط و تاریخ شمسی را بررسی کن.','error');return;}d.rows=draftSchedule();state.wizardStep=2;render();return;}if(state.wizardStep===2){if(!d.rows.length||d.rows.some(x=>!Number.isSafeInteger(x.amount)||x.amount<=0||x.amount>1e12||!x.due)){toast('مبلغ یا تاریخ یکی از اقساط معتبر نیست.','error');return;}state.wizardStep=3;render();}}
 function wizardSave(){const d=state.draft;if(!d||state.wizardStep!==3||!draftValid()||!d.rows.length||d.rows.some(x=>!Number.isSafeInteger(x.amount)||x.amount<=0||!x.due)){toast('لطفاً جدول اقساط را بررسی کن.','error');return;}const ob={id:id(),type:d.type,title:d.title.trim(),party:d.party.trim(),...(providerById(d.providerId)?{providerId:d.providerId}:{}),...(d.type==='loan'&&d.mode==='auto'?{loanKind:d.loanKind==='qard'?'qard':'interest'}:{}),mode:d.mode,principal:number(d.amount),rate:d.mode==='auto'?number(d.rate):0,createdAt:todayISO,installments:d.rows.map((x,k)=>({id:id(),number:k+1,due:x.due,amount:x.amount})),payments:[]};if(!commit([...data,ob]))return;state.selectedId=ob.id;state.detailTab='schedule';state.draft=null;state.wizardStep=1;nav('detail');toast('تعهد و جدول اقساط ثبت شد.');}
 function exportJSON(){try{downloadBackupContents(data,'ghestyar-backup-'+todayISO+'.ghestyar');toast('دانلود فایل پشتیبان آغاز شد؛ ذخیره‌شدن فایل را در بخش دانلودها بررسی کن.');}catch(e){toast('ساخت نسخه پشتیبان انجام نشد. دوباره تلاش کن.','error');}}
 document.addEventListener('click',e=>{const n=e.target.closest('[data-nav]');if(n){if(n.dataset.nav==='detail'&&!state.selectedId)state.selectedId=data[0]?.id;if(n.dataset.nav==='add'&&!state.draft){state.draft=freshDraft();state.wizardStep=1;}nav(n.dataset.nav);return;}const filter=e.target.closest('[data-filter]:not([data-action])');if(filter){state.filter=filter.dataset.filter;render();return;}const el=e.target.closest('[data-action]');if(!el)return;const action=el.dataset.action;
-if(action==='cash-account-add'){cashAccountOpen();return;}
-if(action==='cash-account-edit'){cashAccountOpen(el.dataset.id);return;}
-if(action==='cash-account-close'){if(el.classList.contains('cash-account-backdrop')&&e.target.closest('.cash-account-modal'))return;state.cashAccountModal=null;state.datePicker=null;render();return;}
-if(action==='cash-account-save'){cashAccountSave();return;}
-if(action==='cash-account-archive'){
- const account=cashAccountById(el.dataset.id);if(!account||account.id==='cash-main')return;
- if(activeCashAccounts().length<=1){toast('حداقل یک حساب فعال باید باقی بماند.','error');return;}
- const linkedEntry=cashEntries.some(x=>(x.accountId||'cash-main')===account.id);
- const linkedPayment=data.some(o=>o.payments.some(p=>!p.reversedAt&&(p.accountId||'cash-main')===account.id));
- const linkedTransfer=cashTransfers.some(t=>!t.reversedAt&&(t.fromAccountId===account.id||t.toAccountId===account.id));
- if(linkedEntry||linkedPayment||linkedTransfer){toast('این حساب به درآمد، هزینه، پرداخت یا انتقال فعال متصل است؛ ابتدا سوابق مرتبط را تعیین تکلیف کن.','error');return;}
- if((cashAccountCurrentBalance(account)||0)!==0){toast('این حساب هنوز موجودی دارد؛ پیش از بایگانی، موجودی آن را به حساب دیگری منتقل کن.','error');return;}
- if(!confirm(`حساب «${account.name}» بایگانی شود؟`))return;
- const next=cashAccounts.map(a=>a.id===account.id?{...a,archived:true}:a);
- if(!commit(data,cashEntries,cashSettings,next))return;render();toast('حساب بایگانی شد.');return;
-}
 if(action==='close-modal' && el.classList.contains('modal-backdrop') && e.target.closest('.modal'))return;if(action==='view'){state.selectedId=el.dataset.ob;state.detailTab='schedule';state.scheduleFilter='open';nav('detail');}
 else if(action==='provider-open'){state.providerQuery='';state.providerOpen=true;render();}
 else if(action==='provider-close'){if(!el.classList.contains('provider-backdrop')||!e.target.closest('.provider-dialog')){state.providerOpen=false;render();}}
@@ -1475,7 +1069,7 @@ else if(action==='pick-day'){choosePersianDate(el.dataset.date);}
 else if(action==='pay')paymentOpen(el.dataset.ob,el.dataset.inst);
 else if(action==='pay-first'){const o=data.find(x=>x.id===el.dataset.ob),i=o?.installments.filter(x=>left(o,x)>0).sort((a,b)=>a.due.localeCompare(b.due))[0];if(i)paymentOpen(o.id,i.id);}
 else if(action==='close-modal'){state.payment=null;render();}
-else if(action==='pay-save'){const o=data.find(x=>x.id===state.payment?.ob),i=o?.installments.find(x=>x.id===state.payment.inst);if(!o||!i)return;const amount=number($('#pay-amount').value);const iso=jParse(state.payment?.date),note=$('#pay-note').value.trim().slice(0,250),accountId=$('#pay-account-id')?.value||defaultCashAccountId();if(!activeCashAccounts().some(a=>a.id===accountId)){toast('حساب پرداخت را انتخاب کن.','error');return;}if(!Number.isSafeInteger(amount)||amount<=0||amount>left(o,i)||!iso||iso>todayISO){toast('مبلغ باید مثبت و کمتر از مانده قسط و تاریخ پرداخت حداکثر امروز باشد.','error');return;}const next=data.map(x=>x.id===o.id?{...x,payments:[...x.payments,{id:id(),installmentId:i.id,amount,date:iso,note,accountId}]}:x);if(!commit(next))return;state.payment=null;render();toast('پرداخت ثبت شد و مانده‌ها به‌روز شدند.');}
+else if(action==='pay-save'){const o=data.find(x=>x.id===state.payment?.ob),i=o?.installments.find(x=>x.id===state.payment.inst);if(!o||!i)return;const amount=number($('#pay-amount').value);const iso=jParse(state.payment?.date),note=$('#pay-note').value.trim().slice(0,250);if(!Number.isSafeInteger(amount)||amount<=0||amount>left(o,i)||!iso||iso>todayISO){toast('مبلغ باید مثبت و کمتر از مانده قسط و تاریخ پرداخت حداکثر امروز باشد.','error');return;}const next=data.map(x=>x.id===o.id?{...x,payments:[...x.payments,{id:id(),installmentId:i.id,amount,date:iso,note}]}:x);if(!commit(next))return;state.payment=null;render();toast('پرداخت ثبت شد و مانده‌ها به‌روز شدند.');}
 else if(action==='overdue'){state.page='obligations';state.filter='overdue';state.query='';render();}
 else if(action==='dash-filter'){state.dashFilter=el.dataset.filter;render();}
 else if(action==='dash-filter-shortcut'){state.dashFilter=el.dataset.filter;render();document.getElementById('payments-heading')?.scrollIntoView({behavior:'smooth',block:'start'});}
@@ -1484,7 +1078,7 @@ else if(action==='reminder-filter'){state.reminderFilter=el.dataset.value;render
 else if(action==='reminder-snooze'){const old=readReminder('snooze',{});old[el.dataset.inst]=todayLocalDate();if(writeReminder('snooze',old)){render();toast('این قسط تا فردا از فهرست یادآورها پنهان شد.');syncPushSnooze(el.dataset.inst);}}
 else if(action==='reminder-permission'){requestReminderPermission();}
 else if(action==='push-toggle'){if(pushState.active)disableBackgroundPush();else enableBackgroundPush();}
-else if(action==='cashflow-month'){
+else if(action==='forecast-month'){
  const key=Number(el.dataset.monthKey);
  if(!Number.isSafeInteger(key))return;
  const y=Math.floor(key/12),m=((key%12)+12)%12+1;
@@ -1513,7 +1107,7 @@ document.addEventListener('click',e=>{
  if(action==='import-pick'){document.getElementById('backup-file')?.click();return;}
  if(action==='restore-cancel'){if(btn.classList.contains('restore-backdrop')&&e.target.closest('.restore-dialog'))return;state.restoreCandidate=null;render();return;}
  if(action==='restore-apply'){applyRestoreCandidate();return;}
- if(action==='erase-all'){if(!window.confirm('همه تعهدات و پرداخت‌های فضای فعلی (در حالت حسابی، پس از هماهنگی اطلاعات روی حساب) پاک می‌شوند. قبل از ادامه پشتیبان گرفته‌ای؟'))return;if(!window.confirm('تأیید نهایی: اطلاعات مالی فعلی پاک شوند؟'))return;if(!safetyCheckpoint('پیش از پاک‌کردن همه اطلاعات'))return;if(!commit([] ,[],{balance:0,configured:false,balanceDate:todayISO},defaultCashAccounts({balance:0,configured:false,balanceDate:todayISO}),[],defaultCashCategories()))return;state.draft=null;nav('dashboard');toast('اطلاعات این فضا پاک شدند؛ نسخه قبلی در سوابق اضطراری دستگاه حفظ شد.');return;}
+ if(action==='erase-all'){if(!window.confirm('همه تعهدات و پرداخت‌های فضای فعلی (در حالت حسابی، پس از هماهنگی اطلاعات روی حساب) پاک می‌شوند. قبل از ادامه پشتیبان گرفته‌ای؟'))return;if(!window.confirm('تأیید نهایی: اطلاعات مالی فعلی پاک شوند؟'))return;if(!safetyCheckpoint('پیش از پاک‌کردن همه اطلاعات'))return;if(!commit([]))return;state.draft=null;nav('dashboard');toast('اطلاعات این فضا پاک شدند؛ نسخه قبلی در سوابق اضطراری دستگاه حفظ شد.');return;}
  if(action==='restore-legacy-demo'){
   if(cloud.user){toast('بازیابی این نسخه بایگانی فقط در حالت محلی ممکن است.','error');return;}
   try{const raw=localStorage.getItem(LEGACY_SAMPLE_ARCHIVE);if(!raw)throw Error('نسخه بایگانی موجود نیست.');
@@ -1541,30 +1135,7 @@ document.addEventListener('click',e=>{
   if(!commit(next))return;state.edit=null;render();toast('تغییرات با موفقیت ثبت شدند.');
  }
 });
-document.addEventListener('click',e=>{
- const el=e.target.closest('[data-action]');if(!el)return;const action=el.dataset.action;
- if(action==='cash-transfer-open'){cashTransferOpen();return;}
- if(action==='cash-transfer-close'){if(el.classList.contains('cash-transfer-backdrop')&&e.target.closest('.cash-transfer-modal'))return;state.cashTransferModal=null;state.datePicker=null;render();return;}
- if(action==='cash-transfer-save'){cashTransferSave();return;}
- if(action==='cash-transfer-reverse'){reverseCashTransfer(el.dataset.id);return;}
- if(action==='cash-category-kind'){cashCategoryKindChange(el.dataset.kind);return;}
- if(action==='cash-category-add'){state.cashCategoryModal={id:'',kind:state.categoryKind==='income'?'income':'expense',name:''};render();document.getElementById('cash-category-name')?.focus();return;}
- if(action==='cash-category-edit'){const category=cashCategoryById(el.dataset.id);if(!category||category.isDefault)return;state.cashCategoryModal={id:category.id,kind:category.kind,name:category.name};render();document.getElementById('cash-category-name')?.focus();return;}
- if(action==='cash-category-delete'){const category=cashCategoryById(el.dataset.id);if(!category||category.isDefault)return;state.cashCategoryDeleteModal={id:category.id};render();return;}
- if(action==='cash-category-save'){cashCategorySave();return;}
- if(action==='cash-category-modal-close'){if(el.classList.contains('cash-category-backdrop')&&e.target.closest('.cash-category-modal'))return;state.cashCategoryModal=null;render();return;}
- if(action==='cash-category-delete-confirm'){cashCategoryDeleteConfirm();return;}
- if(action==='cash-category-delete-close'){if(el.classList.contains('cash-category-backdrop')&&e.target.closest('.cash-category-modal'))return;state.cashCategoryDeleteModal=null;render();return;}
- if(action==='cash-category-report-kind'){state.categoryReportKind=el.dataset.kind==='income'?'income':'expense';render();return;}
- if(action==='cash-entry-open'){cashEntryOpen(el.dataset.kind||'expense');return;}
- if(action==='cash-entry-edit'){cashEntryOpen('expense',el.dataset.id);return;}
- if(action==='cash-entry-close'){if(el.classList.contains('cash-entry-backdrop')&&e.target.closest('.cash-entry-modal'))return;state.cashEntryModal=null;state.datePicker=null;render();return;}
- if(action==='cash-entry-kind'){saveOpenFields();if(state.cashEntryModal){state.cashEntryModal.kind=el.dataset.kind==='income'?'income':'expense';state.cashEntryModal.categoryId=cashCategories.find(c=>c.kind===state.cashEntryModal.kind)?.id||'';render();}return;}
- if(action==='cash-entry-save'){cashEntrySave();return;}
- if(action==='cash-entry-delete'){const item=cashEntries.find(x=>x.id===el.dataset.id);if(!item)return;if(!confirm(`«${item.title}» از دفتر درآمد و هزینه حذف شود؟`))return;if(!commit(data,cashEntries.filter(x=>x.id!==item.id),cashSettings))return;render();toast('مورد از دفتر مالی حذف شد.');return;}
- 
-});
-document.addEventListener('change',e=>{if(e.target.id==='cash-category-report-month'){const value=Number(e.target.value);if(Number.isSafeInteger(value)){state.cashCategoryReportMonth=value;render();}return;}if(e.target.id==='edit-provider'){const p=providerById(e.target.value);if(p){document.getElementById('edit-party').value=p.name;}return;}if(e.target.id==='cash-transfer-from'||e.target.id==='cash-transfer-to'){saveOpenFields();if(e.target.id==='cash-transfer-from'&&state.cashTransferModal?.toAccountId===state.cashTransferModal.fromAccountId){const alternative=cashTransferEligibleAccounts().find(a=>a.id!==state.cashTransferModal.fromAccountId);if(alternative)state.cashTransferModal.toAccountId=alternative.id;}render();return;}if(e.target.id==='backup-file'){const file=e.target.files?.[0];e.target.value='';importBackup(file);}});
+document.addEventListener('change',e=>{if(e.target.id==='edit-provider'){const p=providerById(e.target.value);if(p){document.getElementById('edit-party').value=p.name;}return;}if(e.target.id==='backup-file'){const file=e.target.files?.[0];e.target.value='';importBackup(file);}});
 
 document.addEventListener('click',e=>{const type=e.target.closest('[data-draft-type]');if(type){state.draft.type=type.dataset.draftType;if(state.draft.type!=='loan')state.draft.mode='manual';state.draft.providerId='';state.draft.rows=[];render();}const mode=e.target.closest('[data-draft-mode]');if(mode){state.draft.mode=mode.dataset.draftMode;state.draft.rows=[];render();}const loan=e.target.closest('[data-loan-kind]');if(loan){state.draft.loanKind=loan.dataset.loanKind;state.draft.rate=loan.dataset.loanKind==='qard'?'4':'18';state.draft.rows=[];render();}const tab=e.target.closest('[data-tab]');if(tab){state.detailTab=tab.dataset.tab;render();}});
 document.addEventListener('change',e=>{if(e.target.dataset.draft){const field=e.target.dataset.draft;state.draft[field]=e.target.value;if(field==='providerId'){const p=providerById(e.target.value);if(p)state.draft.party=p.name;}else if(field==='party'&&providerById(state.draft.providerId)?.name!==e.target.value){state.draft.providerId='custom';}state.draft.rows=[];if(field==='providerId')render();else{const next=document.querySelector('[data-action="wizard-next"]');if(next)next.disabled=!draftValid();}}if(e.target.dataset.row!==undefined){const idx=+e.target.dataset.row,prop=e.target.dataset.prop;if(prop==='amount'){const value=number(e.target.value);state.draft.rows[idx].amount=value;}else if(prop==='due'){state.draft.rows[idx].due=jParse(e.target.value);}if(state.draft.rows[idx].due===null)toast('تاریخ شمسی این ردیف معتبر نیست.','error');}});
@@ -1584,7 +1155,7 @@ document.addEventListener('visibilitychange',()=>{
 setInterval(()=>{if(document.hidden)return;refreshCurrentDay();maybeSystemReminder();},60000);
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='ghestyar-reminder-open')nav('reminders');});
 document.addEventListener('input',e=>{if(e.target.matches('[data-money-input]'))formatMoneyOnInput(e.target);if(e.target.id==='provider-search'){state.providerQuery=e.target.value;const target=document.getElementById('provider-list');if(target)target.innerHTML=providerListHTML();}if(e.target.dataset.draft&&state.draft){state.draft[e.target.dataset.draft]=e.target.value;state.draft.rows=[];const next=document.querySelector('[data-action="wizard-next"]');if(next)next.disabled=!draftValid();}if(e.target.id==='ob-search'){const pos=e.target.selectionStart;state.query=e.target.value;const holder=$('.ob-grid')||$('.empty');const matches=data.filter(o=>{const st=obligationStatus(o);return (state.filter==='all'||(state.filter==='active'?st!=='paid':st===state.filter))&&(`${o.title} ${o.party}`.toLowerCase().includes(state.query.toLowerCase()));});if(holder)holder.outerHTML=matches.length?`<div class="ob-grid">${matches.map(obCard).join('')}</div>`:`<div class="panel empty">نتیجه‌ای پیدا نشد.</div>`;}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.cashCategoryModal){state.cashCategoryModal=null;render();return;}if(e.key==='Escape'&&state.cashCategoryDeleteModal){state.cashCategoryDeleteModal=null;render();return;}if(e.key==='Escape'&&state.cashTransferModal){state.cashTransferModal=null;state.datePicker=null;render();return;}if(e.key==='Escape'&&state.cashEntryModal){state.cashEntryModal=null;state.datePicker=null;render();return;}if(e.key==='Escape'&&state.providerOpen){state.providerOpen=false;render();return;}if(e.key==='Escape'&&state.datePicker){closePersianPicker();return;}if(e.key==='Escape'&&state.restoreCandidate){state.restoreCandidate=null;render();return;}if(e.key==='Escape'&&state.deleteTarget){state.deleteTarget=null;render();return;}if(e.key==='Escape'&&state.settleTarget){state.settleTarget=null;render();return;}if(e.key==='Escape'&&state.financeAuditOpen){state.financeAuditOpen=false;render();return;}if(e.key==='Escape'&&(state.payment||state.edit)){state.payment=null;state.edit=null;render();}if(e.key==='Enter'&&e.target.matches('[data-action="view"]')){state.selectedId=e.target.dataset.ob;state.detailTab='schedule';state.scheduleFilter='open';nav('detail');}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.providerOpen){state.providerOpen=false;render();return;}if(e.key==='Escape'&&state.datePicker){closePersianPicker();return;}if(e.key==='Escape'&&state.restoreCandidate){state.restoreCandidate=null;render();return;}if(e.key==='Escape'&&state.deleteTarget){state.deleteTarget=null;render();return;}if(e.key==='Escape'&&state.settleTarget){state.settleTarget=null;render();return;}if(e.key==='Escape'&&state.financeAuditOpen){state.financeAuditOpen=false;render();return;}if(e.key==='Escape'&&(state.payment||state.edit)){state.payment=null;state.edit=null;render();}if(e.key==='Enter'&&e.target.matches('[data-action="view"]')){state.selectedId=e.target.dataset.ob;state.detailTab='schedule';state.scheduleFilter='open';nav('detail');}});
 window.addEventListener('hashchange',()=>{if(location.hash==='#reminders')nav('reminders');});
 /* 4.9.1 — ask the browser to keep this app's local data persistent (best effort) and track storage pressure for the safety banner. */
 async function initStoragePersistence(){try{if(!navigator.storage)return;if(navigator.storage.persisted)storagePersisted=await navigator.storage.persisted();if(storagePersisted===false&&navigator.storage.persist)storagePersisted=await navigator.storage.persist();if(navigator.storage.estimate){const est=await navigator.storage.estimate();if(est&&est.quota)storageUsageRatio=(est.usage||0)/est.quota;}}catch(_e){}}
