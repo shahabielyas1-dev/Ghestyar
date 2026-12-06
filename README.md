@@ -4,7 +4,7 @@ A Persian (Farsi, RTL) progressive web app for tracking loan installments,
 installment purchases (BNPL), income and expenses, with cash-flow forecasting
 and optional cloud sync via Supabase.
 
-- Current version: 4.9.1
+- Current version: 4.9.2
 - Persian release notes and documentation: [README-fa.md](./README-fa.md)
 
 ## Project layout
