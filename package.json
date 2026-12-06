@@ -1,0 +1,12 @@
+{
+  "name": "ghestyar",
+  "private": true,
+  "version": "4.9.2",
+  "description": "Persian PWA for tracking installments — test harness only; the app itself has no build step.",
+  "scripts": {
+    "test": "node tests/run.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1"
+  }
+}
