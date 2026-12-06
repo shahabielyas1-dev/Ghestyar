@@ -386,7 +386,7 @@ function themeButton(){const dark=document.documentElement.dataset.theme==='dark
 function applyTheme(theme, persist=true){
   const dark=theme==='dark';
   document.documentElement.dataset.theme=dark?'dark':'light';
-  document.querySelector('meta[name="theme-color"]').setAttribute('content',dark?'#091229':'#eef3ff');
+  document.querySelector('meta[name="theme-color"]').setAttribute('content',dark?'#04060f':'#eef3ff');
   if(persist){try{localStorage.setItem('ghestyar_theme_v1',dark?'dark':'light');}catch(e){}}
   document.querySelectorAll('.theme-toggle').forEach(button=>{button.innerHTML=icon(dark?'sun':'moon')+`<span class="theme-button-label">${dark?'روشن':'شب'}</span>`;button.setAttribute('aria-label',`فعال کردن حالت ${dark?'روشن':'تاریک'}`);button.title=`حالت ${dark?'روشن':'تاریک'}`;button.setAttribute('aria-pressed',String(dark));});
 }
@@ -410,46 +410,78 @@ function sidebar(){
  const active=k=>state.page===k||(state.page==='detail'&&k==='obligations');
  return `<aside class="sidebar personal-sidebar neo-sidebar"><div class="brand neo-brand"><div class="brand-logo"><img src="./logo.svg" alt="قسط‌یار"></div><div><h1>قسط‌یار</h1><span>مدیریت ساده اقساط</span></div></div><div class="nav-label">فضای من</div><nav class="nav" aria-label="بخش‌های اصلی">${navItems.map(([k,ic,t])=>`<button class="${active(k)?'active':''}" data-nav="${k}" ${active(k)?'aria-current="page"':''}>${icon(ic)}<span>${t}</span></button>`).join('')}<button class="personal-add-side" data-nav="add">${icon('plus')}<span>افزودن تعهد</span></button></nav><div class="nav-label personal-secondary-label">بیشتر</div><nav class="nav personal-secondary-nav" aria-label="امکانات بیشتر">${[['reports','chart','گزارش‌ها'],['reminders','bell','یادآوری‌ها'],['settings','settings','تنظیمات']].map(([k,ic,t])=>`<button class="${active(k)?'active':''}" data-nav="${k}">${icon(ic)}<span>${t}</span></button>`).join('')}</nav><div class="sidebar-bottom"><div class="personal-sidebar-foot"><span class="personal-sync-dot"></span>مدیریت اقساط، ساده و یک‌جا</div></div></aside>`;
 }
-function bottomNav(){return `<div class="mobile-nav-dock" aria-label="ناوبری سریع"><button type="button" class="mobile-add-fab" data-nav="add" aria-label="افزودن تعهد جدید" title="افزودن تعهد جدید">${icon('plus')}</button><nav class="bottom-nav personal-bottom-nav neo-bottom-nav" aria-label="ناوبری موبایل">${[['dashboard','home','خانه'],['obligations','wallet','تعهدات'],['calendar','calendar','تقویم'],['reports','chart','گزارش‌ها']].map(([k,ic,t])=>`<button type="button" data-nav="${k}" class="${(state.page===k||(state.page==='detail'&&k==='obligations')?'active':'')}" ${state.page===k?'aria-current="page"':''} aria-label="${t}">${icon(ic)}<span>${t}</span></button>`).join('')}</nav></div>`;}
+function bottomNav(){
+ const item=(k,ic,t)=>`<button type="button" data-nav="${k}" class="${(state.page===k||(state.page==='detail'&&k==='obligations'))?'active':''}" ${state.page===k?'aria-current="page"':''} aria-label="${t}">${icon(ic)}<span>${t}</span></button>`;
+ return `<div class="capsule-dock"><nav class="capsule-nav" aria-label="ناوبری موبایل">${item('dashboard','home','خانه')}${item('obligations','wallet','تعهدات')}<button type="button" class="capsule-add" data-nav="add" aria-label="افزودن تعهد جدید" title="افزودن تعهد جدید">${icon('plus')}</button>${item('calendar','calendar','تقویم')}${item('reports','chart','گزارش‌ها')}</nav></div>`;
+}
+function sparklineSVG(rows){
+ const W=320,H=78,PAD=10,TOP=16,BOT=56;
+ const max=Math.max(1,...rows.map(r=>r.amount));
+ const n=rows.length;
+ const x=i=>W-PAD-(W-2*PAD)*(n===1?0:i/(n-1));
+ const y=v=>BOT-(BOT-TOP)*Math.max(0,v)/max;
+ const pts=rows.map((r,i)=>[x(i),y(r.amount)]);
+ const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+ const area=line+` L${x(n-1).toFixed(1)} ${H-4} L${x(0).toFixed(1)} ${H-4} Z`;
+ const peakIndex=rows.reduce((best,r,i)=>r.amount>(rows[best]?.amount||0)?i:best,-1);
+ const dot=peakIndex>=0&&rows[peakIndex].amount>0?`<circle class="spark-dot" cx="${pts[peakIndex][0].toFixed(1)}" cy="${pts[peakIndex][1].toFixed(1)}" r="4.5"/>`:'';
+ return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b82f6" stop-opacity=".38"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></linearGradient></defs><path class="spark-area" d="${area}"/><path class="spark-line" d="${line}"/>${dot}</svg>`;
+}
+/* 5.1 — «ماه‌های پیش رو»: forecast months after the current month, as a
+   horizontally scrollable card row. Drill-down reuses the forecast-month action. */
+function forecastMonthsHTML(forecast,money){
+ if(!forecast.installments)return `<section class="dash-note">در شش ماه پیش رو قسط پرداخت‌نشده‌ای در برنامه ثبت‌شده وجود ندارد.</section>`;
+ const peakKey=forecast.peak?.key;
+ const cards=forecast.rows.slice(1).map((row,idx)=>{
+  const y=Math.floor(row.key/12),m=(row.key%12+12)%12+1;
+  const isPeak=row.key===peakKey;
+  const tone=isPeak?'peak':(idx%2?'green':'blue');
+  return `<button type="button" class="fmonth${isPeak?' is-peak':''}" data-action="forecast-month" data-month-key="${row.key}" aria-label="مشاهده اقساط ${reportLabel(row.key)}"><span class="fmonth-icon ${tone}">${icon('calendar')}</span><span class="fmonth-name">${jmonths[m-1]} <small>${fnum(y)}</small></span><span class="fmonth-amount">${money(row.amount)} <small>تومان</small></span><span class="fmonth-cap">${isPeak?'سنگین‌ترین ماه':row.amount?'نیاز پرداخت':'بدون سررسید'}${row.count?` · ${fnum(row.count)} قسط`:''}</span></button>`;
+ }).join('');
+ return `<section class="months-section" aria-label="ماه‌های پیش رو"><div class="section-head"><h3>ماه‌های پیش رو</h3><button type="button" class="quiet-link" data-nav="calendar">تقویم کامل ${icon('chevron-left')}</button></div><div class="fmonth-row">${cards}</div><p class="forecast-note">مبنای پیش‌بینی، مانده اقساط ثبت‌شده است؛ معوقات ماه‌های قبل در نیاز ماه جاری لحاظ شده‌اند.</p></section>`;
+}
 function dashboard(){
  const open=closest();
- const monthRows=data.flatMap(o=>o.installments.filter(i=>{const j=jalali(i.due);return j.y===todayJ.y&&j.m===todayJ.m;}).map(i=>({o,i,rem:left(o,i)})));
- const monthDue=monthRows.reduce((n,x)=>n+x.i.amount,0);
- const monthRemain=monthRows.reduce((n,x)=>n+x.rem,0);
- const monthPaid=Math.max(0,monthDue-monthRemain);
- const monthPercent=monthDue?Math.min(100,Math.round(100*monthPaid/monthDue)):0;
- const monthOpenCount=monthRows.filter(x=>x.rem>0).length;
- const overdue=open.filter(x=>x.i.due<todayISO),overdueAmount=overdue.reduce((n,x)=>n+x.rem,0);
- const totalSchedule=data.reduce((n,o)=>n+o.installments.reduce((m,i)=>m+i.amount,0),0);
- const totalRemain=data.reduce((n,o)=>n+outstanding(o),0);
- const paidTotal=Math.max(0,totalSchedule-totalRemain);
- const percent=totalSchedule?Math.min(100,Math.round(100*paidTotal/totalSchedule)):0;
- const activeCount=data.filter(o=>outstanding(o)>0).length;
- const unpaidCount=open.length,focus=open[0];
- const cutoffDate=new Date(todayISO+'T12:00:00Z');cutoffDate.setUTCDate(cutoffDate.getUTCDate()+30);
- const cutoff=cutoffDate.toISOString().slice(0,10);
- const next30=open.filter(x=>x.i.due>=todayISO&&x.i.due<=cutoff&&x!==focus).slice(0,5);
- const currentKey=reportMonthKey(todayISO);
- const forecast=cashflowForecast(6);
- // RTL timeline: newest month is the first flex item, therefore shown on the right.
- const chartMonths=Array.from({length:6},(_,k)=>currentKey-k);
- const monthSpends=chartMonths.map(k=>data.reduce((sum,o)=>sum+o.payments.filter(p=>!p.reversedAt&&reportMonthKey(p.date)===k).reduce((v,p)=>v+p.amount,0),0));
- const maxChart=Math.max(1,...monthSpends);
  const money=n=>state.hideAmounts?'••••••':fmt(n);
- if(!data.length)return `<div class="neo-dashboard"><section class="neo-empty-state"><div class="neo-empty-illustration"><img src="./logo.svg" alt="" /></div><span class="neo-eyebrow">به قسط‌یار خوش آمدی</span><h2>اقساطت، همیشه روبه‌راه</h2><p>وام‌ها و خریدهای اقساطی رو ثبت کن؛ قسط بعدی و مانده پرداخت‌ها رو اینجا می‌بینی.</p><button class="btn primary" data-nav="add">${icon('plus')} افزودن اولین تعهد</button>${!cloud.user?'<button class="btn" data-action="account-open">ورود به حساب</button>':''}</section></div>`;
- return `<div class="neo-dashboard">
-  <div class="neo-dash-top"><div><span class="neo-eyebrow">خلاصه اقساط شخصی</span><h2>برنامه پرداخت من</h2></div><button class="neo-quiet-action" data-nav="obligations">مشاهده تعهدات ${icon('chevron-left')}</button></div>
-  <div class="neo-dashboard-layout"><div class="neo-col-primary">
-   <section class="neo-balance" aria-label="خلاصه این ماه"><div class="neo-balance-head"><div class="neo-balance-symbol"><img src="./logo.svg" alt="" /></div><div><span class="neo-kicker">ماه جاری · ${jmonths[todayJ.m-1]} ${fnum(todayJ.y)}</span><h3>باقی‌مانده اقساط این ماه</h3></div><button class="neo-privacy" data-action="toggle-amounts" aria-label="${state.hideAmounts?'نمایش':'مخفی کردن'} مبالغ">${icon(state.hideAmounts?'eye':'eyeoff')}</button></div><div class="neo-balance-value"><span class="neo-balance-number" dir="ltr">${money(monthRemain)}</span><span>تومان</span></div><p class="neo-balance-context">از مجموع <b>${money(monthDue)}</b> تومان سررسید این ماه · ${fnum(monthOpenCount)} قسط باقی‌مانده</p><div class="neo-track-head"><span>${fnum(monthPercent)}٪ از اقساط این ماه پرداخت شده</span><strong>${money(monthPaid)} تومان</strong></div><div class="neo-track" role="progressbar" aria-label="درصد پرداخت اقساط این ماه" aria-valuenow="${monthPercent}" aria-valuemin="0" aria-valuemax="100"><i style="width:${monthPercent}%"></i></div></section>
-   <section class="neo-next-card"><div class="neo-card-heading"><div><span class="neo-kicker">اقدام بعدی</span><h3>${focus?(focus.i.due<todayISO?'قسط معوق':'پرداخت بعدی'):'همه اقساط تسویه شده'}</h3></div><span class="neo-date-chip">${icon('calendar')} ${focus?jText(focus.i.due):'—'}</span></div>${focus?`<div class="neo-next-content">${typeicon(focus.o.type)}<div class="neo-next-label"><strong>${escapeHTML(focus.o.title)}</strong><span>قسط ${fnum(focus.i.number)} · ${escapeHTML(focus.o.party)}</span></div><div class="neo-next-amount">${money(focus.rem)} <small>تومان</small></div></div><div class="neo-next-footer"><span>${focus.i.due<todayISO?'نیازمند پیگیری':focus.i.due===todayISO?'سررسید امروز':'سررسید نزدیک'}</span><div><button class="btn" data-action="view" data-ob="${focus.o.id}">جزئیات</button><button class="btn primary" data-action="pay" data-ob="${focus.o.id}" data-inst="${focus.i.id}">پرداخت ${icon('chevron-left')}</button></div></div>`:`<p class="neo-empty-message">در حال حاضر قسط پرداخت‌نشده‌ای نداری.</p><button class="btn" data-nav="obligations">مشاهده سوابق</button>`}</section>
-   <div class="neo-stat-grid"><div class="neo-stat"><div class="neo-stat-icon">${icon('wallet')}</div><span>مانده همه ماه‌ها</span><strong>${money(totalRemain)}</strong><small>تومان · جدا از مانده ماه</small></div><div class="neo-stat"><div class="neo-stat-icon">${icon('calendar')}</div><span>اقساط باز این ماه</span><strong>${fnum(monthOpenCount)}</strong><small>قسط</small></div><div class="neo-stat"><div class="neo-stat-icon">${icon('chart')}</div><span>تعهد فعال</span><strong>${fnum(activeCount)}</strong><small>مورد</small></div></div>
-   <section class="neo-due-card"><div class="neo-card-heading"><div><span class="neo-kicker">برنامه من</span><h3>سررسیدهای ۳۰ روز آینده</h3></div><button class="neo-quiet-action" data-nav="calendar">تقویم کامل ${icon('chevron-left')}</button></div>${next30.length?`<div class="neo-due-timeline">${next30.map(({o,i,rem})=>`<div class="neo-due-item"><div class="neo-due-marker"></div><div class="neo-due-info"><strong>${escapeHTML(o.title)}</strong><span>${jText(i.due,true)} · قسط ${fnum(i.number)}</span></div><div class="neo-due-side"><b>${money(rem)}</b><small>تومان</small></div><button data-action="pay" data-ob="${o.id}" data-inst="${i.id}" aria-label="ثبت پرداخت ${escapeHTML(o.title)}">${icon('chevron-left')}</button></div>`).join('')}</div>`:'<p class="neo-empty-message">تا ۳۰ روز آینده قسط دیگری نداری.</p>'}</section>
-  </div><aside class="neo-col-secondary">
-   <section class="neo-month-card"><div class="neo-card-heading"><div><span class="neo-kicker">ماه جاری</span><h3>جمع‌بندی ${jmonths[todayJ.m-1]}</h3></div>${icon('calendar')}</div><div class="neo-month-rows"><div><span>کل اقساط ماه</span><b>${money(monthDue)} <small>تومان</small></b></div><div><span>پرداخت‌شده</span><b class="neo-ok">${money(monthPaid)} <small>تومان</small></b></div><div><span>باقی‌مانده ماه</span><b class="neo-highlight">${money(monthRemain)} <small>تومان</small></b></div></div><div class="neo-month-wave"></div></section>
-   <section class="neo-chart-card"><div class="neo-card-heading"><div><span class="neo-kicker">گزارش شخصی</span><h3>پرداخت‌های ۶ ماه اخیر</h3></div>${icon('chart')}</div><div class="neo-chart-body" aria-label="مبالغ پرداختی شش ماه گذشته">${chartMonths.map((k,index)=>`<div class="neo-chart-column"><span title="${money(monthSpends[index])} تومان" style="height:${Math.max(5,Math.round(100*monthSpends[index]/maxChart))}%"></span><small>${reportShortLabel(k)}</small></div>`).join('')}</div><button class="neo-quiet-action" data-nav="reports">گزارش دقیق ${icon('chevron-left')}</button></section>
-   ${overdue.length?`<button class="neo-overdue" data-nav="reminders">${icon('bell')}<span><strong>${fnum(overdue.length)} قسط معوق</strong><small>${money(overdueAmount)} تومان مانده</small></span>${icon('chevron-left')}</button>`:''}
-  </aside></div>
-  ${cashflowCardHTML(forecast,money)}
+ if(!data.length)return `<div class="dash"><section class="dash-empty"><div class="dash-empty-art"><img src="./logo.svg" alt="" /></div><span class="dash-eyebrow">به قسط‌یار خوش آمدی</span><h2>اقساطت، همیشه روبه‌راه</h2><p>وام‌ها و خریدهای اقساطی رو ثبت کن؛ قسط بعدی و مانده پرداخت‌ها رو اینجا می‌بینی.</p><button class="btn primary" data-nav="add">${icon('plus')} افزودن اولین تعهد</button>${!cloud.user?'<button class="btn" data-action="account-open">ورود به حساب</button>':''}</section></div>`;
+ const currentKey=reportCurrentKey();
+ // Current-month window, consistent with cashflowForecast: arrears from prior
+ // months roll into this month, so «این ماه» covers everything already due.
+ let dueTotal=0,paidSum=0,remainSum=0;
+ for(const o of data)for(const i of o.installments){
+  if(reportMonthKey(i.due)>currentKey)continue;
+  dueTotal+=i.amount;paidSum+=paid(o,i.id);remainSum+=left(o,i);
+ }
+ const monthPercent=dueTotal?Math.min(100,Math.round(100*paidSum/dueTotal)):100;
+ const totalRemain=data.reduce((n,o)=>n+outstanding(o),0);
+ const forecast=cashflowForecast(6);
+ const focus=open[0];
+ const monthName=jmonths[todayJ.m-1];
+ const ringC=(2*Math.PI*30).toFixed(1);
+ const ringOff=(ringC*(1-monthPercent/100)).toFixed(1);
+ let nextHTML='';
+ if(focus){
+  const days=daysUntil(focus.i.due);
+  const chip=days<0?`<span class="chip chip-overdue">معوق · ${fnum(-days)} روز تأخیر</span>`:days===0?`<span class="chip chip-today">سررسید امروز</span>`:days===1?`<span class="chip chip-soon">فردا</span>`:`<span class="chip">${fnum(days)} روز دیگر</span>`;
+  nextHTML=`<section class="next-card${days<0?' is-overdue':''}" aria-label="قسط بعدی"><div class="next-head"><span class="next-title">${icon('clock')} قسط بعدی</span>${chip}</div><div class="next-main"><strong>${escapeHTML(focus.o.title)}</strong><span>قسط ${fnum(focus.i.number)} از ${fnum(focus.o.installments.length)}${focus.o.party?` · ${escapeHTML(focus.o.party)}`:''}</span></div><div class="next-meta"><span>سررسید: ${jText(focus.i.due,true)}</span><strong class="next-amount">${money(focus.rem)} <small>تومان</small></strong></div><div class="next-actions"><button type="button" class="btn primary" data-action="pay" data-ob="${focus.o.id}" data-inst="${focus.i.id}">ثبت پرداخت</button><button type="button" class="btn" data-action="view" data-ob="${focus.o.id}">جزئیات</button></div></section>`;
+ }else{
+  nextHTML=`<section class="next-card is-settled" aria-label="قسط بعدی"><div class="next-head"><span class="next-title">${icon('check')} قسط بعدی</span></div><div class="next-main"><strong>همه اقساط تسویه شده</strong><span>در حال حاضر قسط پرداخت‌نشده‌ای نداری.</span></div><div class="next-actions"><button type="button" class="btn" data-nav="obligations">مشاهده سوابق</button></div></section>`;
+ }
+ return `<div class="dash">
+  <section class="hero-panel" aria-label="خلاصه این ماه">
+   <div class="hero-top"><span class="hero-label">ماندهٔ ${monthName} — این ماه</span><button type="button" class="hero-eye" data-action="toggle-amounts" aria-label="${state.hideAmounts?'نمایش':'مخفی کردن'} مبالغ">${icon(state.hideAmounts?'eye':'eyeoff')}</button></div>
+   <div class="hero-number">${money(remainSum)} <span>تومان</span></div>
+   <p class="hero-sub">از ${money(dueTotal)} تومان قسط این ماه</p>
+   ${forecast.installments?`<div class="hero-spark">${sparklineSVG(forecast.rows)}<div class="spark-cap"><span>نیاز پرداخت ۶ ماه آینده</span>${forecast.peak?`<span>سنگین‌ترین: ${reportLabel(forecast.peak.key)}</span>`:''}</div></div>`:''}
+  </section>
+  <div class="dash-duo">
+   <section class="ring-card" aria-label="پیشرفت پرداخت این ماه">
+    <div class="ring-wrap"><svg class="ring" viewBox="0 0 76 76" aria-hidden="true"><circle class="ring-bg" cx="38" cy="38" r="30"/><circle class="ring-fg" cx="38" cy="38" r="30" stroke-dasharray="${ringC}" stroke-dashoffset="${ringOff}"/></svg><span class="ring-pct">${fnum(monthPercent)}٪</span></div>
+    <div class="ring-text">${dueTotal?`<strong>${money(paidSum)} تومان از ${monthName} پرداخت شده</strong>`:`<strong>تا پایان ${monthName} قسطی سررسید نشده است</strong>`}<span>ماندهٔ کل تعهدات: ${money(totalRemain)} تومان</span></div>
+   </section>
+   ${nextHTML}
+  </div>
+  ${forecastMonthsHTML(forecast,money)}
  </div>`;
 }
 
@@ -492,28 +524,6 @@ function cashflowForecast(span=6){
  const total=normalized.reduce((sum,row)=>sum+row.amount,0);
  const peak=normalized.reduce((best,row)=>row.amount>(best?.amount||0)?row:best,null);
  return {rows:normalized,total,peak:peak?.amount>0?peak:null,installments:normalized.reduce((sum,row)=>sum+row.count,0),overdueAmount,overdueCount};
-}
-function cashflowCardHTML(forecast,money){
- const max=Math.max(1,...forecast.rows.map(row=>row.amount));
- const summary=(label,value,note)=>`<div class="neo-cashflow-kpi"><span>${label}</span><strong>${value}</strong><small>${note}</small></div>`;
- return `<section class="neo-cashflow-card" aria-labelledby="forecast-title">
-  <div class="neo-card-heading"><div><span class="neo-kicker">برنامه‌ریزی اقساط</span><h3 id="forecast-title">نیاز پرداخت اقساط</h3><p class="neo-cashflow-subtitle">نیاز پرداخت از ماه جاری تا پنج ماه آینده</p></div><span class="neo-cashflow-mark">${icon('chart')}</span></div>
-  <div class="neo-cashflow-summary">
-   ${summary('مجموع نیاز ۶ ماه',`${money(forecast.total)} <small>تومان</small>`,'با احتساب معوقات قبلی')}
-   ${summary('سنگین‌ترین ماه',forecast.peak?`${reportLabel(forecast.peak.key)}<small>${money(forecast.peak.amount)} تومان</small>`:'—','بیشترین مبلغ موردنیاز')}
-   ${summary('اقساط باز در بازه',fnum(forecast.installments),'قسط در تعهدهای ثبت‌شده')}
-  </div>
-  ${forecast.installments?`<div class="neo-cashflow-grid" dir="rtl">${forecast.rows.map((row,index)=>`<article class="neo-cashflow-month ${index===0?'current':''} ${row.overdueAmount?'has-overdue':''}" data-forecast-month="${row.key}">
-    <div class="neo-cashflow-month-head"><strong>${reportLabel(row.key)}</strong>${index===0?'<span>ماه جاری</span>':''}</div>
-    <div class="neo-cashflow-amount" dir="ltr">${money(row.amount)} <small>تومان</small></div>
-    <div class="neo-cashflow-meter" role="meter" aria-label="سهم مبلغ ${reportLabel(row.key)} از سنگین‌ترین ماه" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(row.amount/max*100)}"><i style="width:${Math.round(row.amount/max*100)}%"></i></div>
-    <div class="neo-cashflow-meta"><span>${fnum(row.count)} قسط</span><span>${fnum(row.obligationsCount)} تعهد</span></div>
-    ${row.overdueAmount?`<small class="neo-cashflow-overdue">شامل ${money(row.overdueAmount)} تومان معوق · <button type="button" class="neo-cashflow-overdue-link" data-action="overdue">مشاهده معوقات</button></small>`:''}
-    <button type="button" class="neo-cashflow-month-open" data-action="forecast-month" data-month-key="${row.key}" aria-label="مشاهده اقساط ${reportLabel(row.key)}">مشاهده اقساط ${icon('chevron-left')}</button>
-   </article>`).join('')}</div>`:`<div class="neo-cashflow-empty">در شش ماه پیش رو قسط پرداخت‌نشده‌ای در برنامه ثبت‌شده وجود ندارد.</div>`}
-  <p class="neo-cashflow-note">مبنای پیش‌بینی، مانده اقساط ثبت‌شده است. معوقات ماه‌های قبل نیز در نیاز ماه جاری لحاظ شده‌اند.</p>
-  <div class="neo-cashflow-actions"><button class="neo-quiet-action" data-nav="calendar">مشاهده سررسیدها در تقویم ${icon('chevron-left')}</button><button class="neo-quiet-action" data-nav="reports">گزارش کامل ${icon('chevron-left')}</button></div>
- </section>`;
 }
 function reportData(){
  const obligations=state.reportType==='all'?data:data.filter(o=>o.type===state.reportType);
