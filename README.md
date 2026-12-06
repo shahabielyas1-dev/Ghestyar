@@ -1,1 +1,22 @@
-# Ghestyar
+# Ghestyar (قسط‌یار)
+
+A Persian (Farsi, RTL) progressive web app for tracking loan installments,
+installment purchases (BNPL), income and expenses, with cash-flow forecasting
+and optional cloud sync via Supabase.
+
+- Current version: 4.9.2
+- Persian release notes and documentation: [README-fa.md](./README-fa.md)
+
+## Project layout
+
+- `index.html` — app shell and markup
+- `assets/app.css` — all styles
+- `assets/app.js` — main application logic
+- `assets/install.js` — PWA installation UX
+- `assets/vendor/supabase.min.js` — vendored Supabase JS client (v2.120.0, pinned)
+- `ghestyar-config.js` — public Supabase connection settings (publishable key only)
+- `reminder-sw.js` — service worker for reminder notifications and Web Push
+- `manifest.webmanifest` — PWA manifest
+
+User data is stored locally (localStorage) and, when signed in, synced to
+Supabase. Never commit secret or service-role keys.
