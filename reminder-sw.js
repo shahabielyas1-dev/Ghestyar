@@ -1,4 +1,4 @@
-/* Ghestyar 4.9.0: notification click handler only. No background scheduling, no caching financial data. */
+/* Ghestyar 4.9.1: notification click handler only. No background scheduling, no caching financial data. */
 self.addEventListener('notificationclick',event=>{
   event.notification.close();
   event.waitUntil((async()=>{
@@ -13,7 +13,7 @@ self.addEventListener('notificationclick',event=>{
   })());
 });
 
-/* Ghestyar 4.9.0: genuine background Push — generic text only, no financial identifiers. */
+/* Ghestyar 4.9.1: genuine background Push — generic text only, no financial identifiers. */
 self.addEventListener('push',event=>{
   let payload={};try{payload=event.data?.json()||{};}catch{}
   if(payload.type!=='ghestyar-reminder')return;

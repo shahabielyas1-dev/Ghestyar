@@ -77,7 +77,7 @@ function makeInstallments(total,n,start,rate=0,kind='interest'){
 const KEY='ghestyar_v1_demo';
 const LEGACY_SAMPLE_ARCHIVE='ghestyar_legacy_seeded_backup_v1';
 const LEGACY_RESTORE_KEEP='ghestyar_legacy_restore_requested_v1';
-let data=[];let cashEntries=[];let cashTransfers=[];let cashCategories=defaultCashCategories();let cashSettings={balance:0,configured:false,balanceDate:todayISO};let cashAccounts=[{id:'cash-main',name:'حساب اصلی',type:'bank',balance:0,configured:false,balanceDate:todayISO,archived:false}];let storageAvailable=true;let storageRecoveryNeeded=false;
+let data=[];let cashEntries=[];let cashTransfers=[];let cashCategories=defaultCashCategories();let cashSettings={balance:0,configured:false,balanceDate:todayISO};let cashAccounts=[{id:'cash-main',name:'حساب اصلی',type:'bank',balance:0,configured:false,balanceDate:todayISO,archived:false}];let storageAvailable=true;let storageRecoveryNeeded=false;let storageSaveFailed=false;let storagePersisted=null;let storageUsageRatio=null;
 function defaultCashAccounts(settings=cashSettings){return [{id:'cash-main',name:'حساب اصلی',type:'bank',balance:Number(settings?.balance)||0,configured:Boolean(settings?.configured),balanceDate:settings?.balanceDate||todayISO,archived:false}];}
 function defaultCashCategories(){return [
  {id:'income-salary',name:'حقوق',kind:'income',isDefault:true},
@@ -141,14 +141,15 @@ function commit(next,nextCashEntries=cashEntries,nextCashSettings=cashSettings,n
    const validated=validateBackup({version:1,obligations:next}),ledger=validateCashLedger({cashEntries:nextCashEntries,cashTransfers:nextCashTransfers,cashCategories:nextCashCategories,cashSettings:nextCashSettings,cashAccounts:nextCashAccounts,obligations:validated});
    const record=JSON.stringify({baseRevision:cloud.revision,dirty:true,obligations:validated,cashEntries:ledger.entries,cashTransfers:ledger.transfers,cashCategories:ledger.categories,cashSettings:ledger.settings,cashAccounts:ledger.accounts});
    localStorage.setItem(cloudCacheKey(),record);cloudCacheFingerprint=record;data=validated;cashEntries=ledger.entries;cashTransfers=ledger.transfers;cashCategories=ledger.categories;cashSettings=ledger.settings;cashAccounts=ledger.accounts;cloud.dirty=true;cloud.phase='pending';
-   queueMicrotask(()=>pushCloud());return true;
-  }catch(e){toast('ذخیره اطلاعات انجام نشد. فضای خالی دستگاه را بررسی کن و دوباره تلاش کن.','error');return false;}
+   queueMicrotask(()=>pushCloud());storageSaveFailed=false;return true;
+  }catch(e){storageSaveFailed=true;toast('ذخیره اطلاعات انجام نشد. فضای خالی دستگاه را بررسی کن و دوباره تلاش کن.','error');return false;}
  }
  try{
   const validated=validateBackup({version:1,obligations:next}),ledger=validateCashLedger({cashEntries:nextCashEntries,cashTransfers:nextCashTransfers,cashCategories:nextCashCategories,cashSettings:nextCashSettings,cashAccounts:nextCashAccounts,obligations:validated});
-  localStorage.setItem(KEY,JSON.stringify({version:1,obligations:validated,cashEntries:ledger.entries,cashTransfers:ledger.transfers,cashCategories:ledger.categories,cashSettings:ledger.settings,cashAccounts:ledger.accounts}));
-  data=validated;cashEntries=ledger.entries;cashTransfers=ledger.transfers;cashCategories=ledger.categories;cashSettings=ledger.settings;cashAccounts=ledger.accounts;storageAvailable=true;return true;
- }catch(e){storageAvailable=false;toast('ذخیره اطلاعات انجام نشد. فضای خالی دستگاه را بررسی کن و دوباره تلاش کن.','error');return false;}
+  const payload=JSON.stringify({version:1,obligations:validated,cashEntries:ledger.entries,cashTransfers:ledger.transfers,cashCategories:ledger.categories,cashSettings:ledger.settings,cashAccounts:ledger.accounts});
+  try{localStorage.setItem(KEY,payload);}catch(_quota){pruneSafetyCheckpoints(1);localStorage.setItem(KEY,payload);}
+  data=validated;cashEntries=ledger.entries;cashTransfers=ledger.transfers;cashCategories=ledger.categories;cashSettings=ledger.settings;cashAccounts=ledger.accounts;storageAvailable=true;storageSaveFailed=false;return true;
+ }catch(e){storageAvailable=false;storageSaveFailed=true;toast('ذخیره اطلاعات انجام نشد. فضای خالی دستگاه را بررسی کن و دوباره تلاش کن.','error');return false;}
 }
 function save(){return commit(data);}
 const state={cashAccountModal:null,cashTransferModal:null,cashCategoryModal:null,cashCategoryDeleteModal:null,categoryKind:'expense',categoryReportKind:'expense',cashCategoryReportMonth:null,datePicker:null,providerOpen:false,providerQuery:'',reminderFilter:'all',page:(location.hash==='#reminders'?'reminders':'dashboard'),reportType:'all',reportSpan:6,reportOffset:0,dashFilter:'all',hideAmounts:false,filter:'active',query:'',selectedId:null,detailTab:'schedule',scheduleFilter:'open',edit:null,deleteTarget:null,settleTarget:null,financeAuditOpen:false,restoreCandidate:null,calendarMonth:{y:todayJ.y,m:todayJ.m},selectedDay:todayISO,payment:null,wizardStep:1,draft:null,cashEntryModal:null,cashBalanceDateDraft:null};
@@ -1311,6 +1312,7 @@ function restoreDeletedObligation(index,obId){
 }
 /* 4.1 — non-destructive safety checkpoints, account-scoped and local-only. */
 const SAFETY_CHECKPOINT_PREFIX='ghestyar_emergency_v41_';
+function pruneSafetyCheckpoints(keep=1){try{const all=safetyCheckpoints();if(all.length>keep)localStorage.setItem(safetyCheckpointKey(),JSON.stringify(all.slice(-keep)));}catch(_e){}}
 function safetyCheckpointKey(){return SAFETY_CHECKPOINT_PREFIX+(cloud.user?.id||'local');}
 function safetyCheckpoints(){
  try{
@@ -1324,9 +1326,9 @@ function safetyCheckpoint(label,metadata={}){
  try{
   const verified=validateBackup({version:1,obligations:data}),ledger=validateCashLedger({cashEntries,cashTransfers,cashCategories,cashSettings,cashAccounts,obligations:verified});
   const existing=safetyCheckpoints();
-  const all=[...existing,{createdAt:new Date().toISOString(),label,obligations:verified,cashEntries:ledger.entries,cashTransfers:ledger.transfers,cashSettings:ledger.settings,cashAccounts:ledger.accounts,cashCategories:ledger.categories,...metadata}].slice(-3);
-  const serialized=JSON.stringify(all);
-  localStorage.setItem(safetyCheckpointKey(),serialized);
+  const cp={createdAt:new Date().toISOString(),label,obligations:verified,cashEntries:ledger.entries,cashTransfers:ledger.transfers,cashSettings:ledger.settings,cashAccounts:ledger.accounts,cashCategories:ledger.categories,...metadata};
+  let serialized=JSON.stringify([...existing,cp].slice(-2));
+  try{localStorage.setItem(safetyCheckpointKey(),serialized);}catch(_quota){serialized=JSON.stringify([cp]);localStorage.setItem(safetyCheckpointKey(),serialized);}
   if(localStorage.getItem(safetyCheckpointKey())!==serialized)throw Error('ذخیره قابل تأیید نیست');
   return true;
  }catch(e){
@@ -1429,6 +1431,8 @@ function reversePayment(obId,paymentId){const o=data.find(x=>x.id===obId),p=o?.p
 سوابق حذف نمی‌شوند و مبلغ به مانده قسط برمی‌گردد.`))return;const next=data.map(x=>x.id===obId?{...x,payments:x.payments.map(y=>y.id===paymentId?{...y,reversedAt:todayISO,reverseReason:reason.trim()}:y)}:x);if(!commit(next))return;render();toast('پرداخت باطل شد؛ مانده قسط اصلاح شد.');}
 
 function syncSafetyBanner(){
+ if(storageSaveFailed||storageRecoveryNeeded)return `<aside class="sync-safety-banner danger" role="alert"><div><strong>ذخیره اطلاعات روی این دستگاه انجام نشد</strong><span>تغییراتت فقط در حافظهٔ موقت برنامه است و با بستن صفحه از دست می‌رود. همین حالا نسخه پشتیبان بگیر و فضای خالی دستگاه را بررسی کن.</span></div><button class="btn" data-action="export">ذخیره نسخه پشتیبان</button></aside>`;
+ if(storageUsageRatio!==null&&storageUsageRatio>=0.8)return `<aside class="sync-safety-banner" role="status"><div><strong>حافظهٔ مرورگر در حال پر شدن است</strong><span>بیش از ۸۰٪ فضای ذخیره‌سازی قسط‌یار استفاده شده است. برای امنیت اطلاعاتت یک نسخه پشتیبان تازه بگیر.</span></div><button class="btn" data-action="export">ذخیره نسخه پشتیبان</button></aside>`;
  if(!cloud.user||!['pending','error','conflict'].includes(cloud.phase))return '';
  const title=cloud.phase==='conflict'?'اطلاعات در دو دستگاه متفاوت است':cloud.phase==='error'?'ذخیره اطلاعات کامل نشد':'در حال ذخیره اطلاعات';
  const desc=cloud.phase==='conflict'?'برای جلوگیری از جایگزینی ناخواسته، ابتدا نسخه پشتیبان بگیر و سپس اطلاعات حسابت را بررسی کن.':cloud.phase==='error'?'اطلاعاتت در همین دستگاه باقی مانده است. اتصال اینترنت را بررسی کن و دوباره تلاش کن.':'تغییراتت در حال ذخیره است؛ تا پایان این کار برنامه را نبند.';
@@ -1582,4 +1586,7 @@ navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='ghest
 document.addEventListener('input',e=>{if(e.target.matches('[data-money-input]'))formatMoneyOnInput(e.target);if(e.target.id==='provider-search'){state.providerQuery=e.target.value;const target=document.getElementById('provider-list');if(target)target.innerHTML=providerListHTML();}if(e.target.dataset.draft&&state.draft){state.draft[e.target.dataset.draft]=e.target.value;state.draft.rows=[];const next=document.querySelector('[data-action="wizard-next"]');if(next)next.disabled=!draftValid();}if(e.target.id==='ob-search'){const pos=e.target.selectionStart;state.query=e.target.value;const holder=$('.ob-grid')||$('.empty');const matches=data.filter(o=>{const st=obligationStatus(o);return (state.filter==='all'||(state.filter==='active'?st!=='paid':st===state.filter))&&(`${o.title} ${o.party}`.toLowerCase().includes(state.query.toLowerCase()));});if(holder)holder.outerHTML=matches.length?`<div class="ob-grid">${matches.map(obCard).join('')}</div>`:`<div class="panel empty">نتیجه‌ای پیدا نشد.</div>`;}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.cashCategoryModal){state.cashCategoryModal=null;render();return;}if(e.key==='Escape'&&state.cashCategoryDeleteModal){state.cashCategoryDeleteModal=null;render();return;}if(e.key==='Escape'&&state.cashTransferModal){state.cashTransferModal=null;state.datePicker=null;render();return;}if(e.key==='Escape'&&state.cashEntryModal){state.cashEntryModal=null;state.datePicker=null;render();return;}if(e.key==='Escape'&&state.providerOpen){state.providerOpen=false;render();return;}if(e.key==='Escape'&&state.datePicker){closePersianPicker();return;}if(e.key==='Escape'&&state.restoreCandidate){state.restoreCandidate=null;render();return;}if(e.key==='Escape'&&state.deleteTarget){state.deleteTarget=null;render();return;}if(e.key==='Escape'&&state.settleTarget){state.settleTarget=null;render();return;}if(e.key==='Escape'&&state.financeAuditOpen){state.financeAuditOpen=false;render();return;}if(e.key==='Escape'&&(state.payment||state.edit)){state.payment=null;state.edit=null;render();}if(e.key==='Enter'&&e.target.matches('[data-action="view"]')){state.selectedId=e.target.dataset.ob;state.detailTab='schedule';state.scheduleFilter='open';nav('detail');}});
 window.addEventListener('hashchange',()=>{if(location.hash==='#reminders')nav('reminders');});
+/* 4.9.1 — ask the browser to keep this app's local data persistent (best effort) and track storage pressure for the safety banner. */
+async function initStoragePersistence(){try{if(!navigator.storage)return;if(navigator.storage.persisted)storagePersisted=await navigator.storage.persisted();if(storagePersisted===false&&navigator.storage.persist)storagePersisted=await navigator.storage.persist();if(navigator.storage.estimate){const est=await navigator.storage.estimate();if(est&&est.quota)storageUsageRatio=(est.usage||0)/est.quota;}}catch(_e){}}
+initStoragePersistence();
 render();if(storageRecoveryNeeded)toast('اطلاعات قبلی قابل بازیابی نیستند. برای جلوگیری از ازدست‌رفتن اطلاعات، فعلاً تغییری ایجاد نشده است. اگر نسخه پشتیبان داری، از بخش تنظیمات آن را بازیابی کن.','error');
