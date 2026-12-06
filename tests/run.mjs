@@ -77,6 +77,24 @@ throws('wrong version rejected', () => validateBackup({ version: 2, obligations:
 throws('duplicate obligation id rejected', () => validateBackup({ version: 1, obligations: [ob, ob] }));
 throws('overpayment rejected', () => validateBackup({ version: 1, obligations: [{ ...ob, payments: [{ id: 'pay-1', installmentId: free[0].id, amount: free[0].amount + 1, date: start, note: '' }] }] }));
 
+// --- 5.0.0: payloads written by older versions carry cash-layer fields;
+// they must still load, with the cash data ignored and payment accountId stripped.
+{
+  const legacy = {
+    version: 1, obligations: [ob],
+    cashEntries: [{ id: 'cash-entry-1', kind: 'income', title: 'حقوق', amount: 1000, date: start, recurrence: 'once', category: 'حقوق', note: '' }],
+    cashTransfers: [],
+    cashCategories: [{ id: 'income-salary', name: 'حقوق', kind: 'income', isDefault: true }],
+    cashSettings: { balance: 0, configured: false, balanceDate: start },
+    cashAccounts: [{ id: 'cash-main', name: 'حساب اصلی', type: 'bank', balance: 0, configured: false, balanceDate: start, archived: false }],
+  };
+  eq('legacy cash fields in payload are ignored', validateBackup(legacy).length, 1);
+  const withAccount = { ...ob, payments: [{ id: 'pay-legacy-1', installmentId: free[0].id, amount: 1000, date: start, note: '', accountId: 'cash-main' }] };
+  const cleaned = validateBackup({ version: 1, obligations: [withAccount] });
+  eq('payment with legacy accountId accepted', cleaned[0].payments.length, 1);
+  check('legacy accountId stripped from payment', !('accountId' in cleaned[0].payments[0]));
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 window.close();
 process.exit(failed ? 1 : 0);

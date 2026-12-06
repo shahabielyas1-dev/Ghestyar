@@ -1,10 +1,10 @@
 # Ghestyar (قسط‌یار)
 
-A Persian (Farsi, RTL) progressive web app for tracking loan installments,
-installment purchases (BNPL), income and expenses, with cash-flow forecasting
-and optional cloud sync via Supabase.
+A Persian (Farsi, RTL) progressive web app focused purely on tracking loan
+installments and installment purchases (BNPL), with an installment payment
+forecast and optional cloud sync via Supabase.
 
-- Current version: 4.9.2
+- Current version: 5.0.0
 - Persian release notes and documentation: [README-fa.md](./README-fa.md)
 
 ## Project layout
