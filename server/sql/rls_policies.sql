@@ -1,0 +1,22 @@
+-- Ghestyar — Row Level Security policies (as exported from Supabase, 2026-12-06).
+-- Exported via pg_policies for all ghestyar_% tables.
+--
+-- Current state:
+--   ghestyar_wallets: exactly one policy (SELECT, own row only).
+--     -> Direct client INSERT/UPDATE/DELETE are denied by default;
+--        all writes go through the SECURITY DEFINER RPC
+--        private.save_ghestyar_wallet_impl.
+--   ghestyar_push_subscriptions / ghestyar_push_snoozes /
+--   ghestyar_push_deliveries: no policies.
+--     -> VERIFIED 2026-12-06 via pg_class.relrowsecurity: RLS is ENABLED
+--        on all four ghestyar_% tables (wallets included). With no
+--        policies, client access to the push tables is fully denied;
+--        only the service_role Edge Functions can touch them. Secure.
+--   Note: ghestyar_push_deliveries implies a push-sender function exists
+--   alongside ghestyar-push-subscribe; its code is not in this folder yet.
+
+-- Recreate (documentation of the live policy):
+-- CREATE POLICY read_own_ghestyar_wallet
+--   ON public.ghestyar_wallets
+--   FOR SELECT
+--   USING (user_id = (SELECT auth.uid()));
