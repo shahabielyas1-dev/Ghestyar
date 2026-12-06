@@ -20,16 +20,24 @@ project remains the source of truth.
   management (public-key / subscribe / unsubscribe / status / snooze).
   Verifies the user JWT server-side, allowlists origins and push-service
   hosts, and rejects endpoints owned by another user.
+- `edge-functions/ghestyar-push-send/index.ts` — cron-invoked sender
+  (folder name assumed; confirm against the dashboard). Guarded by a
+  timing-safe cron-secret check, sends only 09:00–12:00 in each
+  subscription's timezone, deduplicates per day through
+  `ghestyar_push_deliveries`, honours snoozes, pushes counts only, and
+  deletes endpoints that return 404/410.
 
 ## Required environment (Supabase secrets — never commit values)
 
 - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
-- `GHESTYAR_VAPID_PUBLIC_KEY` (and its private counterpart, used by the
-  sender)
+- `GHESTYAR_VAPID_PUBLIC_KEY`, `GHESTYAR_VAPID_PRIVATE_KEY`,
+  `GHESTYAR_VAPID_SUBJECT`
+- `GHESTYAR_CRON_SECRET` (sender only)
 
-## Still missing
+## Completeness
 
-- The push **sender** function that reads `ghestyar_push_subscriptions`,
-  honours `ghestyar_push_snoozes`, and logs to `ghestyar_push_deliveries`
-  (its existence is inferred from the deliveries table). Add its code here
-  when exported.
+All known backend pieces were exported and reviewed on 2026-12-06:
+schema, RPC + implementation, RLS state, and both Edge Functions.
+Security audit result: no issues found — RLS is enabled everywhere,
+client writes go only through the locked-down RPC, and both functions
+keep secrets in env and validate their callers.
