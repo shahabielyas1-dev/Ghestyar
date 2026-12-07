@@ -1,4 +1,4 @@
-/* قسط‌یار ۵.۱.۱ — تنظیمات اتصال عمومی Supabase. */
+/* قسط‌یار ۵.۱.۲ — تنظیمات اتصال عمومی Supabase. */
 /* هرگز کلید secret یا service_role را در مرورگر قرار ندهید. */
 window.GHESTYAR_SUPABASE = {
   url: 'https://zpfhulybtqqwdzevrfzx.supabase.co',
