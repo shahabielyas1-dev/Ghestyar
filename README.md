@@ -1,23 +1,50 @@
-# Ghestyar (قسط‌یار)
+<div dir="rtl">
 
-A Persian (Farsi, RTL) progressive web app focused purely on tracking loan
-installments and installment purchases (BNPL), with an installment payment
-forecast and optional cloud sync via Supabase.
+# قسط‌یار
 
-- Current version: 5.1.2
-- Persian release notes and documentation: [README-fa.md](./README-fa.md)
+**اقساطت، همیشه روبه‌راه.**
 
-## Project layout
+قسط‌یار یک وب‌اپلیکیشن فارسی و راست‌چین (PWA) برای مدیریت وام‌ها و خریدهای اقساطی است؛ بدون شلوغیِ برنامه‌های مدیریت مالی. فقط اقساط: ثبت کن، سررسیدها را ببین، پرداخت‌ها را ثبت کن و همیشه بدان این ماه و ماه‌های آینده چقدر باید کنار بگذاری.
 
-- `index.html` — app shell and markup
-- `assets/app.css` — all styles
-- `assets/app.js` — main application logic
-- `assets/install.js` — PWA installation UX
-- `assets/vendor/supabase.min.js` — vendored Supabase JS client (v2.120.0, pinned)
-- `ghestyar-config.js` — public Supabase connection settings (publishable key only)
-- `reminder-sw.js` — service worker for reminder notifications and Web Push
-- `manifest.webmanifest` — PWA manifest
-- `server/` — Supabase backend documentation (SQL, RLS, Edge Function); see `server/README.md`
+🔗 **نسخهٔ زنده:** https://shahabielyas1-dev.github.io/Ghestyar/
 
-User data is stored locally (localStorage) and, when signed in, synced to
-Supabase. Never commit secret or service-role keys.
+## امکانات
+
+- **داشبورد ماه‌محور:** ماندهٔ این ماه، درصد پرداخت‌شده و کارت «قسط بعدی» با شمارش معکوس — و هشدار قرمز برای اقساط معوق
+- **نمودار نیاز پرداخت** شش ماه آینده، با مشخص‌بودن سنگین‌ترین ماه
+- **تقویم اقساط شمسی** و جدول کامل سررسیدها
+- **بانک‌ها و پلتفرم‌های اقساطی ایران** (اسنپ‌پی، دیجی‌پی، تارا، ازکی‌وام، تکنوپی و…) با نشانهٔ رنگی اختصاصی
+- **محاسبهٔ خودکار اقساط:** سوددار (ماندهٔ کاهشی) و قرض‌الحسنه (کارمزد دوره‌ای)، یا ورود دستی مبلغ هر قسط
+- پرداخت یکجای چند قسط، ابطال ثبت پرداخت با دلیل و سابقهٔ اصلاحات هر تعهد
+- **یادآوری سررسیدها** و اعلان پس‌زمینه‌ای (Web Push) — متن اعلان‌ها عمومی است و هیچ عدد و اطلاعات مالی ندارد
+- **گزارش ماهانه** (سررسید، دریافتی و مانده به تفکیک ماه) با خروجی CSV
+- پشتیبان‌گیری و بازیابی با فایل ‎`.ghestyar` و کارکرد کامل **آفلاین** بعد از نصب
+
+## حریم خصوصی و امنیت
+
+- داده‌ها اول روی دستگاه خودت ذخیره می‌شوند (localStorage)؛ همگام‌سازی ابری فقط با ورود به حساب و از طریق Supabase انجام می‌شود.
+- هر کاربر فقط به دادهٔ خودش دسترسی دارد (RLS روی همهٔ جدول‌ها فعال است) و نوشتن ابری فقط از مسیر یک RPC قفل‌شده انجام می‌شود. مستندات کامل بک‌اند در پوشهٔ [`server/`](./server/) است.
+- هیچ کلید محرمانه‌ای در این مخزن نیست؛ فقط کلید عمومی (publishable) در `ghestyar-config.js` قرار دارد.
+
+## نصب
+
+نسخهٔ زنده را در مرورگر گوشی باز کن و «افزودن به صفحهٔ اصلی» (Add to Home Screen) را بزن؛ قسط‌یار مثل یک اپ بومی نصب می‌شود و آفلاین هم کار می‌کند.
+
+## فنی
+
+- **فرانت:** HTML/CSS/JavaScript خالص، بدون فریم‌ورک — فونت وزیرمتن و تقویم جلالی
+- **بک‌اند همگام‌سازی و اعلان:** Supabase (Postgres + Edge Functions)
+- **نسخهٔ فعلی:** 5.1.2 — یادداشت‌های انتشار فارسی در [README-fa.md](./README-fa.md)
+
+## ساختار پروژه
+
+- `index.html` — پوسته و نشانه‌گذاری برنامه
+- `assets/` — استایل‌ها (`app.css`)، منطق برنامه (`app.js`)، تجربهٔ نصب (`install.js`) و کلاینت Supabase به‌صورت vendored
+- `ghestyar-config.js` — تنظیمات عمومی اتصال Supabase (فقط کلید publishable)
+- `reminder-sw.js` — سرویس‌ورکر: پوستهٔ آفلاین و اعلان‌های یادآوری
+- `server/` — مستندات بک‌اند Supabase (SQL، سیاست‌های RLS و Edge Functionها)
+- `tests/` — تست‌های واحد و دود (jsdom)
+
+ساختهٔ الیاس شهابی‌زاده — مجوز MIT
+
+</div>
