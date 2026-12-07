@@ -1,8 +1,9 @@
 // Ghestyar 5.1 UI smoke test — boots the real app in jsdom with a sample
 // dataset and asserts the redesigned dashboard contract:
-//   • hero = current-month remaining (arrears included), full grouped digits
+//   • hero = current-month remaining (this month's installments ONLY — prior-
+//     month arrears are not rolled in; they surface on the next card instead)
 //   • next-installment card names the overdue installment with معوق styling
-//   • ring % = paid ÷ due for the current-month window; total remaining shown
+//   • ring % = paid ÷ due for the current month only; total remaining shown
 //   • sparkline SVG exists; no «میلیون» abbreviation anywhere on the dashboard
 //   • every main page renders without throwing
 // Run: npm test (after tests/run.mjs)
@@ -33,7 +34,7 @@ ui.data = [{
   id: 'ob-smoke-1', type: 'loan', title: 'وام تست الف', party: 'بانک تست', mode: 'manual',
   principal: 35000000, rate: 0, createdAt: t,
   installments: [
-    { id: 'i1', number: 1, due: daysAgoISO(10), amount: 5000000 },
+    { id: 'i1', number: 1, due: ui.addJMonth(t, -1), amount: 5000000 },
     { id: 'i2', number: 2, due: t, amount: 8000000 },
     { id: 'i3', number: 3, due: ui.addJMonth(t, 1), amount: 4000000 },
     { id: 'i4', number: 4, due: ui.addJMonth(t, 2), amount: 12000000 },
@@ -47,8 +48,8 @@ const doc = window.document;
 const dashText = doc.querySelector('.dash')?.textContent || '';
 
 check('dashboard renders', !!doc.querySelector('.dash'));
-check('hero shows current-month remaining ۱۰٬۰۰۰٬۰۰۰ in full', doc.querySelector('.hero-number')?.textContent.includes('۱۰٬۰۰۰٬۰۰۰'));
-check('hero sub-line shows full month due total ۱۳٬۰۰۰٬۰۰۰', dashText.includes('۱۳٬۰۰۰٬۰۰۰'));
+check('hero shows current-month remaining ۵٬۰۰۰٬۰۰۰ in full (arrears excluded)', doc.querySelector('.hero-number')?.textContent.includes('۵٬۰۰۰٬۰۰۰'));
+check('hero sub-line shows full month due total ۸٬۰۰۰٬۰۰۰', dashText.includes('۸٬۰۰۰٬۰۰۰'));
 check('hero label names the current month with «این ماه»', (doc.querySelector('.hero-label')?.textContent || '').includes('این ماه'));
 const next = doc.querySelector('.next-card');
 check('next-installment card exists', !!next);
@@ -57,7 +58,7 @@ check('next card has overdue styling', !!next && next.classList.contains('is-ove
 check('next card shows معوق chip with delay', !!next && next.textContent.includes('معوق') && next.textContent.includes('روز تأخیر'));
 check('next card shows full remaining ۵٬۰۰۰٬۰۰۰', !!next && next.textContent.includes('۵٬۰۰۰٬۰۰۰'));
 check('next card pay button uses data-action="pay"', !!doc.querySelector('.next-card [data-action="pay"]'));
-check('ring shows ۲۳٪ (3,000,000 of 13,000,000 paid)', (doc.querySelector('.ring-pct')?.textContent || '').includes('۲۳'));
+check('ring shows ۳۸٪ (3,000,000 of this month\'s 8,000,000 paid)', (doc.querySelector('.ring-pct')?.textContent || '').includes('۳۸'));
 check('ring card shows total remaining ۲۸٬۰۰۰٬۰۰۰ in full', dashText.includes('۲۸٬۰۰۰٬۰۰۰'));
 check('sparkline SVG exists', !!doc.querySelector('svg.spark'));
 check('sparkline peak dot exists', !!doc.querySelector('.spark-dot'));

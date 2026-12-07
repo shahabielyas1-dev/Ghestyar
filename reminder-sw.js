@@ -1,4 +1,4 @@
-/* Ghestyar 5.1.0: notification click handler. No background scheduling, no caching financial data. */
+/* Ghestyar 5.1.1: notification click handler. No background scheduling, no caching financial data. */
 self.addEventListener('notificationclick',event=>{
   event.notification.close();
   event.waitUntil((async()=>{
@@ -13,7 +13,7 @@ self.addEventListener('notificationclick',event=>{
   })());
 });
 
-/* Ghestyar 5.1.0: genuine background Push — generic text only, no financial identifiers. */
+/* Ghestyar 5.1.1: genuine background Push — generic text only, no financial identifiers. */
 self.addEventListener('push',event=>{
   let payload={};try{payload=event.data?.json()||{};}catch{}
   if(payload.type!=='ghestyar-reminder')return;
@@ -27,10 +27,10 @@ self.addEventListener('push',event=>{
   }));
 });
 
-/* Ghestyar 5.1.0: offline app shell — caches ONLY static files of this origin.
+/* Ghestyar 5.1.1: offline app shell — caches ONLY static files of this origin.
    Financial data never passes through here: it lives in localStorage and the
    Supabase API is cross-origin, so it is never intercepted or cached. */
-const SHELL_CACHE='ghestyar-shell-v5.1.0';
+const SHELL_CACHE='ghestyar-shell-v5.1.1';
 const SHELL_FILES=['./','./index.html','./assets/app.css','./assets/app.js','./assets/install.js','./assets/vendor/supabase.min.js','./ghestyar-config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
