@@ -445,11 +445,13 @@ function dashboard(){
  const money=n=>state.hideAmounts?'••••••':fmt(n);
  if(!data.length)return `<div class="dash"><section class="dash-empty"><div class="dash-empty-art"><img src="./logo.svg" alt="" /></div><span class="dash-eyebrow">به قسط‌یار خوش آمدی</span><h2>اقساطت، همیشه روبه‌راه</h2><p>وام‌ها و خریدهای اقساطی رو ثبت کن؛ قسط بعدی و مانده پرداخت‌ها رو اینجا می‌بینی.</p><button class="btn primary" data-nav="add">${icon('plus')} افزودن اولین تعهد</button>${!cloud.user?'<button class="btn" data-action="account-open">ورود به حساب</button>':''}</section></div>`;
  const currentKey=reportCurrentKey();
- // Current-month window, consistent with cashflowForecast: arrears from prior
- // months roll into this month, so «این ماه» covers everything already due.
+ // «این ماه» means exactly this month's installments — the same definition the
+ // reports page uses. Arrears from prior months are NOT rolled into the hero or
+ // the ring; they surface on the next-installment card (earliest due first,
+ // marked معوق). Only the cashflow forecast rolls arrears forward.
  let dueTotal=0,paidSum=0,remainSum=0;
  for(const o of data)for(const i of o.installments){
-  if(reportMonthKey(i.due)>currentKey)continue;
+  if(reportMonthKey(i.due)!==currentKey)continue;
   dueTotal+=i.amount;paidSum+=paid(o,i.id);remainSum+=left(o,i);
  }
  const monthPercent=dueTotal?Math.min(100,Math.round(100*paidSum/dueTotal)):100;
