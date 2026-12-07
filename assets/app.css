@@ -1118,7 +1118,6 @@ html[data-theme=dark] .calendar-v39 .calendar-stats>div{background:var(--white);
 .brand-letters{font-size:10px;font-weight:900;color:var(--brand-color);white-space:nowrap;display:grid;place-items:center;line-height:1}
 .brand-mark-snappay{background:#00a982;border-color:#008f70;color:#fff;box-shadow:0 2px 7px #00a98230}
 .brand-mark-snappay .brand-letters{font-family:Vazirmatn,Tahoma,sans-serif;color:#fff;font-size:9px;font-weight:900;letter-spacing:-.3px}
-.brand-mark img{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:contain;border-radius:4px;background:#fff}
 .provider-logo .brand-mark{width:40px;height:40px}
 .ob-party .brand-mark,.row-list .brand-mark,.detail-title .brand-mark{width:25px;height:25px;margin-inline-end:6px}
 .provider-field{padding:14px;border-radius:16px;background:var(--soft);border:1px solid var(--border)}
@@ -1694,7 +1693,6 @@ html .tag.paid,html .cal-legend .paid{color:#7bc5ff}
 .ob-card .ob-provider-logo{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;border:1px solid var(--border);border-radius:9px;background:var(--white);overflow:hidden}
 .ob-card .ob-provider-logo .brand-mark{width:23px;height:23px;min-width:23px;max-width:23px;margin:0!important;border-radius:7px;border-width:1px;vertical-align:middle}
 .ob-card .ob-provider-logo .brand-letters{font-size:8px;line-height:1}
-.ob-card .ob-provider-logo .brand-mark img{inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain}
 .ob-card .ob-provider-logo .brand-mark-snappay .brand-letters{font-size:7px;letter-spacing:-.2px}
 .ob-card .ob-top>.tag{flex:0 0 auto;align-self:flex-start}
 @media(max-width:380px){.ob-card .ob-party.has-provider{grid-template-columns:minmax(0,1fr) 26px;column-gap:6px}.ob-card .ob-provider-logo{width:26px;height:26px;flex-basis:26px}.ob-card .ob-provider-logo .brand-mark{width:21px;height:21px;min-width:21px;max-width:21px}}

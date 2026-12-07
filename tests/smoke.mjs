@@ -31,7 +31,7 @@ function check(label, cond) { if (cond) { passed++; } else { failed++; console.e
 const daysAgoISO = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 const t = ui.todayISO;
 ui.data = [{
-  id: 'ob-smoke-1', type: 'loan', title: 'وام تست الف', party: 'بانک تست', mode: 'manual',
+  id: 'ob-smoke-1', type: 'loan', title: 'وام تست الف', party: 'بانک تست', mode: 'manual', providerId: 'saman',
   principal: 35000000, rate: 0, createdAt: t,
   installments: [
     { id: 'i1', number: 1, due: ui.addJMonth(t, -1), amount: 5000000 },
@@ -86,6 +86,7 @@ let detailOk = true;
 try { go('detail'); } catch (e) { detailOk = false; console.error('render detail threw:', e.message); }
 check('detail page renders with schedule', detailOk && doc.querySelector('#app').textContent.includes('جدول اقساط'));
 check('obligations page lists the sample obligation', (() => { go('obligations'); return doc.querySelector('#app').textContent.includes('وام تست الف'); })());
+check('provider mark is a local letter tile — no external favicon request', (() => { go('obligations'); const h = doc.querySelector('#app').innerHTML; return h.includes('brand-letters') && !h.includes('s2/favicons') && !h.includes('google.com'); })());
 
 console.log(`\nsmoke: ${passed} passed, ${failed} failed`);
 window.close();
