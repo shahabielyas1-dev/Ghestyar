@@ -8,6 +8,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const allowedOrigins = new Set([
+  'https://ghestyar.elysub.ir',
   'https://shahabielyas1-dev.github.io',
   'http://localhost:8000',
   'http://localhost:5173',
